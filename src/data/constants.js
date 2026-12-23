@@ -1,4 +1,5 @@
 import prescriptoImg from "../images/prescripto.jpg";
+import builderAiImg from "../images/builder-ai.jpg";
 
 export const Bio = {
   name: "Balyam Tilak",
@@ -285,6 +286,30 @@ export const education = [
 ];
 
 export const projects = [
+  {
+    id: 13,
+    title: "BuilderAI",
+    date: "Dec 2026",
+    description:
+      "Full-stack AI prompt-to-React website builder with real-time Server-Sent Events (SSE) progress streaming, live Sandpack previews, and abortable generations. Features @babel/parser AST validation with an automated self-healing repair loop (up to 2 retries), immutable version history with per-file line diffs and one-click rollback, rate-limited Express 5/MongoDB APIs with Zod validation and HttpOnly JWT cookie auth, generation telemetry, and one-click runnable Vite ZIP export.",
+    image: builderAiImg,
+    tags: [
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "OpenRouter AI",
+      "SSE",
+      "Babel AST",
+      "Sandpack",
+      "Zod",
+      "JWT",
+    ],
+    category: "web app",
+    github: "https://github.com/tilak2276/Builder",
+  },
   {
     id: 12,
     title: "Prescripto",
