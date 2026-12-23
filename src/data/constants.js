@@ -331,6 +331,7 @@ export const projects = [
     ],
     category: "web app",
     github: "https://github.com/tilak2276/Prescripto",
+    webapp: "https://prescripto-z6ds.vercel.app/",
   },
   {
     id: 11,
