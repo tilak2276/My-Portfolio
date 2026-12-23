@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link as LinkR } from "react-router-dom";
 import styled, { useTheme } from "styled-components";
 import { Bio } from "../data/constants";
@@ -22,6 +22,10 @@ const Nav = styled.header`
   top: 0;
   z-index: 50;
   transition: background-color 0.25s ease, border-color 0.25s ease;
+
+  @media screen and (max-width: 600px) {
+    height: 64px;
+  }
 `;
 
 const NavbarContainer = styled.div`
@@ -32,6 +36,11 @@ const NavbarContainer = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+
+  @media screen and (max-width: 600px) {
+    padding: 0 16px;
+    gap: 10px;
+  }
 `;
 
 const NavLogo = styled(LinkR)`
@@ -45,9 +54,20 @@ const NavLogo = styled(LinkR)`
   align-items: center;
   gap: 10px;
   white-space: nowrap;
+  min-width: 0;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   &:hover span {
     color: ${({ theme }) => theme.primary};
+  }
+
+  @media screen and (max-width: 600px) {
+    font-size: 18.5px;
+    gap: 8px;
   }
 `;
 
@@ -64,6 +84,10 @@ const NavItems = styled.nav`
   display: flex;
   align-items: center;
   gap: 26px;
+
+  @media screen and (max-width: 1060px) {
+    gap: 16px;
+  }
 
   @media screen and (max-width: 900px) {
     display: none;
@@ -87,6 +111,7 @@ const RightActions = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 `;
 
 const ThemeToggle = styled.button`
@@ -158,12 +183,14 @@ const MobileMenu = styled.div`
   top: 72px;
   left: 0;
   right: 0;
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
   background: ${({ theme }) => theme.bg};
   border-bottom: 1px solid ${({ theme }) => theme.border_strong};
   padding: 20px 24px 28px;
-  display: flex;
+  display: none;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   box-shadow: ${({ theme }) => theme.shadow};
   transition: transform 0.28s ease, opacity 0.28s ease;
   transform: ${({ $isOpen }) =>
@@ -172,9 +199,19 @@ const MobileMenu = styled.div`
   pointer-events: ${({ $isOpen }) => ($isOpen ? "auto" : "none")};
   z-index: 49;
 
+  @media screen and (max-width: 900px) {
+    display: flex;
+  }
+
+  @media screen and (max-width: 600px) {
+    top: 64px;
+    max-height: calc(100dvh - 64px);
+    padding: 18px 20px 24px;
+  }
+
   ${NavLink} {
     font-size: 14px;
-    padding: 4px 0;
+    padding: 6px 0;
   }
 
   ${GithubButton} {
@@ -196,6 +233,21 @@ const NAV_LINKS = [
 const Navbar = ({ isDark, onToggleTheme }) => {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 900) setIsOpen(false);
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   return (
     <>
@@ -242,6 +294,7 @@ const Navbar = ({ isDark, onToggleTheme }) => {
               type="button"
               onClick={() => setIsOpen((prev) => !prev)}
               aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isOpen}
             >
               {isOpen ? (
                 <CloseRounded style={{ fontSize: 20 }} />

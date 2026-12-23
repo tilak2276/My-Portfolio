@@ -16,6 +16,10 @@ const Section = styled.section`
   @media (max-width: 768px) {
     padding: 72px 20px 16px;
   }
+
+  @media (max-width: 480px) {
+    padding: 56px 16px 12px;
+  }
 `;
 
 const Inner = styled.div`
@@ -48,6 +52,7 @@ const TabBar = styled.div`
 const TabBtn = styled.button`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -67,6 +72,12 @@ const TabBtn = styled.button`
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
     color: ${({ theme }) => theme.text_primary};
+  }
+
+  @media (max-width: 480px) {
+    flex: 1 1 auto;
+    font-size: 11.5px;
+    padding: 9px 12px;
   }
 `;
 

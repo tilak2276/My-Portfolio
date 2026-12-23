@@ -25,6 +25,10 @@ const HeroSection = styled.section`
   @media (max-width: 768px) {
     padding: 36px 20px 0;
   }
+
+  @media (max-width: 480px) {
+    padding: 24px 16px 0;
+  }
 `;
 
 const DossierFrame = styled.div`
@@ -43,13 +47,18 @@ const DossierFrame = styled.div`
   @media (max-width: 900px) {
     padding: 28px 22px 34px;
   }
+
+  @media (max-width: 480px) {
+    padding: 20px 16px 26px;
+    border-radius: 16px;
+  }
 `;
 
 const FrameHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   margin-bottom: 32px;
   padding-bottom: 14px;
   border-bottom: 1px solid ${({ theme }) => theme.border};
@@ -59,6 +68,11 @@ const FrameHeader = styled.div`
   color: ${({ theme }) => theme.text_muted};
   text-transform: uppercase;
   flex-wrap: wrap;
+
+  @media (max-width: 480px) {
+    font-size: 10.5px;
+    margin-bottom: 22px;
+  }
 `;
 
 const StatusPill = styled.span`
@@ -89,13 +103,28 @@ const HeroGrid = styled.div`
   }
 `;
 
+const LeftGridItem = styled(motion.div)`
+  min-width: 0;
+
+  @media (max-width: 900px) {
+    order: 2;
+  }
+`;
+
+const RightGridItem = styled(motion.div)`
+  min-width: 0;
+
+  @media (max-width: 900px) {
+    order: 1;
+  }
+`;
+
 const LeftColumn = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 
   @media (max-width: 900px) {
-    order: 2;
     align-items: center;
     text-align: center;
   }
@@ -108,12 +137,16 @@ const Eyebrow = styled.span`
   text-transform: uppercase;
   color: ${({ theme }) => theme.primary};
   margin-bottom: 14px;
+
+  @media (max-width: 480px) {
+    font-size: 11px;
+  }
 `;
 
 const Title = styled.h1`
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(44px, 6vw, 68px);
+  font-size: clamp(36px, 6vw, 68px);
   line-height: 1.05;
   letter-spacing: -0.025em;
   color: ${({ theme }) => theme.text_primary};
@@ -122,13 +155,19 @@ const Title = styled.h1`
 
 const RoleLine = styled.div`
   font-family: var(--font-mono);
-  font-size: clamp(14px, 1.8vw, 17px);
+  font-size: clamp(13.5px, 1.8vw, 17px);
   color: ${({ theme }) => theme.text_secondary};
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 22px;
   min-height: 28px;
+  max-width: 100%;
+
+  @media (max-width: 900px) {
+    justify-content: center;
+  }
 `;
 
 const RoleAccent = styled.span`
@@ -142,6 +181,12 @@ const SubTitle = styled.p`
   color: ${({ theme }) => theme.text_secondary};
   max-width: 540px;
   margin-bottom: 30px;
+
+  @media (max-width: 480px) {
+    font-size: 14.5px;
+    line-height: 1.65;
+    margin-bottom: 24px;
+  }
 `;
 
 const ButtonRow = styled.div`
@@ -153,11 +198,17 @@ const ButtonRow = styled.div`
   @media (max-width: 900px) {
     justify-content: center;
   }
+
+  @media (max-width: 420px) {
+    width: 100%;
+    flex-direction: column;
+  }
 `;
 
 const PrimaryButton = styled.a`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 12px 22px;
   border-radius: 10px;
@@ -178,6 +229,7 @@ const PrimaryButton = styled.a`
 const SecondaryButton = styled.a`
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   padding: 12px 22px;
   border-radius: 10px;
@@ -200,7 +252,12 @@ const SecondaryButton = styled.a`
 const SocialRow = styled.div`
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+
+  @media (max-width: 900px) {
+    justify-content: center;
+  }
 `;
 
 const SocialIconLink = styled.a`
@@ -227,16 +284,11 @@ const RightColumn = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 12px;
-
-  @media (max-width: 900px) {
-    order: 1;
-  }
 `;
 
 const AvatarStage = styled.div`
-  width: 380px;
-  height: 380px;
-  max-width: 100%;
+  width: min(380px, 100%);
+  aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 1px solid ${({ theme }) => theme.primaryBorder};
   background: ${({ theme }) =>
@@ -252,9 +304,12 @@ const AvatarStage = styled.div`
   align-items: center;
   justify-content: center;
 
+  @media (max-width: 900px) {
+    width: min(320px, 78vw);
+  }
+
   @media (max-width: 480px) {
-    width: 280px;
-    height: 280px;
+    width: min(260px, 78vw);
   }
 `;
 
@@ -298,6 +353,11 @@ const MarqueeOuter = styled.div`
     black 92%,
     transparent
   );
+
+  @media (max-width: 480px) {
+    padding: 10px 0;
+    margin-top: 16px;
+  }
 `;
 
 const MarqueeTrack = styled.div`
@@ -324,6 +384,12 @@ const MarqueeItem = styled.span`
     content: "•";
     color: ${({ theme }) => theme.primary};
     font-size: 11px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 11.5px;
+    padding: 0 14px;
+    gap: 14px;
   }
 `;
 
@@ -356,7 +422,7 @@ const Hero = () => {
         </FrameHeader>
 
         <HeroGrid>
-          <motion.div
+          <LeftGridItem
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: "easeOut" }}
@@ -430,9 +496,9 @@ const Hero = () => {
                 </SocialIconLink>
               </SocialRow>
             </LeftColumn>
-          </motion.div>
+          </LeftGridItem>
 
-          <motion.div
+          <RightGridItem
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
@@ -445,7 +511,7 @@ const Hero = () => {
                 Interactive 3D Avatar · Drag to rotate
               </FigureCaption>
             </RightColumn>
-          </motion.div>
+          </RightGridItem>
         </HeroGrid>
       </DossierFrame>
 

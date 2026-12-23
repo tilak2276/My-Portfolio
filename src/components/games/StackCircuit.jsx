@@ -142,7 +142,7 @@ const PlateMeta = styled.div`
 
 const RoundTitle = styled.h4`
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: clamp(20px, 5vw, 25px);
   font-weight: 500;
   color: ${({ theme }) => theme.text_primary};
 `;
@@ -169,6 +169,10 @@ const SlotRow = styled.div`
 
   @media (max-width: 720px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr;
   }
 `;
 
@@ -474,7 +478,7 @@ const StackCircuit = () => {
             <RestartAltRounded style={{ fontSize: 16 }} /> Reset
           </Btn>
 
-          <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             {!isAllCorrect && (
               <Btn
                 type="button"

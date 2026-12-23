@@ -15,6 +15,10 @@ const Section = styled.section`
   @media (max-width: 768px) {
     padding: 72px 20px 16px;
   }
+
+  @media (max-width: 480px) {
+    padding: 56px 16px 12px;
+  }
 `;
 
 const Inner = styled.div`
@@ -47,13 +51,24 @@ const SkillCard = styled(motion.div)`
   &:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
+
+  @media (max-width: 820px) {
+    &:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 20px 16px;
+  }
 `;
 
 const CardHeader = styled.div`
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   padding-bottom: 14px;
   margin-bottom: 18px;
   border-bottom: 1px solid ${({ theme }) => theme.border};
@@ -64,6 +79,10 @@ const CardTitle = styled.h3`
   font-size: 23px;
   font-weight: 500;
   color: ${({ theme }) => theme.text_primary};
+
+  @media (max-width: 480px) {
+    font-size: 20px;
+  }
 `;
 
 const CardCount = styled.span`
@@ -76,6 +95,10 @@ const PillList = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
 `;
 
 const Pill = styled.div`
@@ -92,6 +115,12 @@ const Pill = styled.div`
 
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
+  }
+
+  @media (max-width: 480px) {
+    padding: 7px 10px;
+    font-size: 12.5px;
+    gap: 6px;
   }
 `;
 

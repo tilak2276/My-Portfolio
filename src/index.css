@@ -19,6 +19,22 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-padding-top: 84px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 600px) {
+  html,
+  body {
+    scroll-padding-top: 72px;
+  }
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
 }
 
 ::selection {

@@ -19,7 +19,7 @@ const Body = styled.div`
   color: ${({ theme }) => theme.text_primary};
   width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
   transition: background-color 0.25s ease, color 0.25s ease;
 `;

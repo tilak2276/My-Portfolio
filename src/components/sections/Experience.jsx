@@ -15,6 +15,10 @@ const Section = styled.section`
   @media (max-width: 768px) {
     padding: 72px 20px 16px;
   }
+
+  @media (max-width: 480px) {
+    padding: 56px 16px 12px;
+  }
 `;
 
 const Inner = styled.div`
@@ -36,6 +40,14 @@ const Timeline = styled.div`
     bottom: 28px;
     width: 1px;
     background: ${({ theme }) => theme.border_strong};
+  }
+
+  @media (max-width: 600px) {
+    gap: 16px;
+
+    &::before {
+      left: 8px;
+    }
   }
 `;
 

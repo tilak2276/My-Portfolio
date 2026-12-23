@@ -16,6 +16,10 @@ const Section = styled.section`
   @media (max-width: 768px) {
     padding: 72px 20px 16px;
   }
+
+  @media (max-width: 480px) {
+    padding: 56px 16px 12px;
+  }
 `;
 
 const Inner = styled.div`
@@ -31,6 +35,7 @@ const Layout = styled.div`
 
   @media (max-width: 960px) {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 `;
 
@@ -49,6 +54,14 @@ const Timeline = styled.div`
     width: 1px;
     background: ${({ theme }) => theme.border_strong};
   }
+
+  @media (max-width: 600px) {
+    gap: 16px;
+
+    &::before {
+      left: 8px;
+    }
+  }
 `;
 
 const PlanetCard = styled.div`
@@ -60,15 +73,16 @@ const PlanetCard = styled.div`
   border-radius: 20px;
   background: ${({ theme }) => theme.card};
   padding: 20px;
+
+  @media (max-width: 480px) {
+    padding: 14px;
+    border-radius: 16px;
+  }
 `;
 
 const PlanetStage = styled.div`
   width: 100%;
-  height: 360px;
-
-  @media (max-width: 600px) {
-    height: 280px;
-  }
+  height: clamp(240px, 55vw, 360px);
 `;
 
 const PlanetCaption = styled.span`

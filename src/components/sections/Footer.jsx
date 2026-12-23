@@ -18,6 +18,10 @@ const FooterContainer = styled.footer`
   padding: 40px 24px 36px;
   display: flex;
   justify-content: center;
+
+  @media (max-width: 480px) {
+    padding: 32px 16px 28px;
+  }
 `;
 
 const FooterWrapper = styled.div`
@@ -34,6 +38,12 @@ const TopRow = styled.div`
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 18px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
 `;
 
 const Logo = styled.div`
@@ -47,6 +57,10 @@ const Nav = styled.nav`
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
+
+  @media (max-width: 600px) {
+    gap: 12px 16px;
+  }
 `;
 
 const NavLink = styled.a`
@@ -69,6 +83,12 @@ const BottomRow = styled.div`
   gap: 16px;
   padding-top: 18px;
   border-top: 1px solid ${({ theme }) => theme.border};
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 `;
 
 const SocialMediaIcons = styled.div`

@@ -27,7 +27,11 @@ const Item = styled(motion.article)`
   }
 
   @media (max-width: 600px) {
-    padding-left: 26px;
+    padding-left: 24px;
+
+    &::before {
+      left: 3px;
+    }
   }
 `;
 
@@ -44,7 +48,7 @@ const Card = styled.div`
   }
 
   @media (max-width: 600px) {
-    padding: 20px;
+    padding: 18px 16px;
   }
 `;
 
@@ -63,6 +67,11 @@ const Left = styled.div`
   gap: 14px;
   min-width: 0;
   flex: 1;
+
+  @media (max-width: 480px) {
+    gap: 12px;
+    align-items: flex-start;
+  }
 `;
 
 const Logo = styled.img`
@@ -73,6 +82,11 @@ const Logo = styled.img`
   border-radius: 12px;
   border: 1px solid ${({ theme }) => theme.border};
   background: #ffffff;
+
+  @media (max-width: 480px) {
+    width: 42px;
+    height: 42px;
+  }
 `;
 
 const LogoFallback = styled.div`
@@ -89,6 +103,12 @@ const LogoFallback = styled.div`
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
+
+  @media (max-width: 480px) {
+    width: 42px;
+    height: 42px;
+    font-size: 12.5px;
+  }
 `;
 
 const Info = styled.div`
@@ -102,12 +122,22 @@ const School = styled.h3`
   font-weight: 500;
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.25;
+  overflow-wrap: break-word;
+
+  @media (max-width: 480px) {
+    font-size: 19px;
+  }
 `;
 
 const Degree = styled.div`
   font-size: 14px;
   color: ${({ theme }) => theme.text_secondary};
   margin-top: 3px;
+  overflow-wrap: break-word;
+
+  @media (max-width: 480px) {
+    font-size: 13px;
+  }
 `;
 
 const MetaRow = styled.div`
@@ -129,12 +159,22 @@ const MetaChip = styled.span`
   padding: 4px 10px;
   border-radius: 8px;
   white-space: nowrap;
+
+  @media (max-width: 360px) {
+    white-space: normal;
+  }
 `;
 
 const Desc = styled.p`
   font-size: 14.5px;
   line-height: 1.7;
   color: ${({ theme }) => theme.text_secondary};
+  overflow-wrap: break-word;
+
+  @media (max-width: 480px) {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
 `;
 
 const EducationCard = ({ education, index = 0 }) => {

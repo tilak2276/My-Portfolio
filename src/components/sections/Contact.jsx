@@ -80,6 +80,10 @@ const Section = styled.section`
   @media (max-width: 768px) {
     padding: 72px 20px 60px;
   }
+
+  @media (max-width: 480px) {
+    padding: 56px 16px 48px;
+  }
 `;
 
 const Inner = styled.div`
@@ -106,6 +110,10 @@ const InfoCard = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
+
+  @media (max-width: 600px) {
+    padding: 22px 18px;
+  }
 `;
 
 const InfoTitle = styled.h3`
@@ -134,6 +142,8 @@ const QuickLink = styled.a`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
   padding: 11px 14px;
   border-radius: 10px;
   border: 1px solid ${({ theme }) => theme.border};
@@ -184,7 +194,7 @@ const FormHeader = styled.div`
 
 const FormHeading = styled.h3`
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: clamp(24px, 5.5vw, 30px);
   font-weight: 500;
   letter-spacing: -0.015em;
   color: ${({ theme }) => theme.text_primary};
@@ -340,6 +350,10 @@ const Input = styled.input`
   &:focus {
     border-color: ${({ theme }) => theme.primary};
   }
+
+  @media (max-width: 768px) {
+    font-size: 16px;
+  }
 `;
 
 const TextArea = styled.textarea`
@@ -364,6 +378,10 @@ const TextArea = styled.textarea`
   &:focus {
     border-color: ${({ theme }) => theme.primary};
   }
+
+  @media (max-width: 768px) {
+    font-size: 16px;
+  }
 `;
 
 const FormFooter = styled.div`
@@ -373,6 +391,12 @@ const FormFooter = styled.div`
   gap: 18px;
   padding-top: 8px;
   flex-wrap: wrap;
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
 `;
 
 const PrivacyNote = styled.p`
@@ -381,6 +405,10 @@ const PrivacyNote = styled.p`
   line-height: 1.55;
   color: ${({ theme }) => theme.text_muted};
   max-width: 310px;
+
+  @media (max-width: 640px) {
+    max-width: none;
+  }
 `;
 
 const SubmitButton = styled.button`

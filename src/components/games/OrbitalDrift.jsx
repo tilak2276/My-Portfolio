@@ -81,6 +81,11 @@ const StatChip = styled.div`
       $accent ? theme.primary : theme.text_primary};
     margin-left: 6px;
   }
+
+  @media (max-width: 480px) {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
 `;
 
 const ShieldDots = styled.span`
@@ -127,7 +132,7 @@ const ActionBtn = styled.button`
 const Viewport = styled.div`
   position: relative;
   width: 100%;
-  height: 390px;
+  height: clamp(290px, 60vw, 390px);
   border-radius: 14px;
   border: 1px solid ${({ theme }) => theme.border_strong};
   overflow: hidden;
@@ -137,10 +142,6 @@ const Viewport = styled.div`
       : "radial-gradient(circle at 50% 50%, rgba(99, 56, 204, 0.11) 0%, #F2EFE8 72%)"};
   touch-action: none;
   cursor: ${({ $playing }) => ($playing ? "crosshair" : "default")};
-
-  @media (max-width: 600px) {
-    height: 330px;
-  }
 `;
 
 const Overlay = styled.div`
@@ -158,6 +159,11 @@ const Overlay = styled.div`
       ? "rgba(20, 20, 19, 0.62)"
       : "rgba(251, 249, 245, 0.7)"};
   backdrop-filter: blur(4px);
+
+  @media (max-width: 480px) {
+    padding: 16px;
+    gap: 10px;
+  }
 `;
 
 const OverlayMeta = styled.span`
@@ -170,7 +176,7 @@ const OverlayMeta = styled.span`
 
 const OverlayTitle = styled.h4`
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: clamp(24px, 6vw, 30px);
   font-weight: 500;
   color: ${({ theme }) => theme.text_primary};
 `;
@@ -181,6 +187,10 @@ const OverlayDesc = styled.p`
   line-height: 1.6;
   color: ${({ theme }) => theme.text_secondary};
   max-width: 390px;
+
+  @media (max-width: 480px) {
+    font-size: 11.5px;
+  }
 `;
 
 const FooterCaption = styled.div`

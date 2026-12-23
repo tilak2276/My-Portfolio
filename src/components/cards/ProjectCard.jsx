@@ -29,6 +29,10 @@ const MediaWrap = styled.div`
   background: ${({ theme }) => theme.card_light};
   border-bottom: 1px solid ${({ theme }) => theme.border};
   overflow: hidden;
+
+  @media (max-width: 480px) {
+    height: 176px;
+  }
 `;
 
 const CoverImage = styled.img`
@@ -80,13 +84,19 @@ const Body = styled.div`
   flex-direction: column;
   gap: 12px;
   flex: 1;
+
+  @media (max-width: 480px) {
+    padding: 18px 16px;
+    gap: 10px;
+  }
 `;
 
 const MetaRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   font-family: var(--font-mono);
   font-size: 11px;
   color: ${({ theme }) => theme.text_muted};
@@ -100,6 +110,11 @@ const Title = styled.h3`
   font-weight: 500;
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.2;
+  overflow-wrap: break-word;
+
+  @media (max-width: 480px) {
+    font-size: 21px;
+  }
 `;
 
 const Description = styled.p`
@@ -141,7 +156,8 @@ const FooterRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   padding-top: 8px;
   border-top: 1px solid ${({ theme }) => theme.border};
   font-family: var(--font-mono);
@@ -152,7 +168,8 @@ const FooterRow = styled.div`
 const FooterLinks = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
 `;
 
 const ExtLink = styled.a`

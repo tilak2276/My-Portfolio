@@ -7,6 +7,11 @@ const HeaderWrap = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
+
+  @media (max-width: 600px) {
+    margin-bottom: 28px;
+    gap: 8px;
+  }
 `;
 
 const MetaRow = styled.div`
@@ -30,7 +35,7 @@ const Rule = styled.span`
 const Heading = styled.h2`
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(32px, 4.4vw, 46px);
+  font-size: clamp(30px, 4.4vw, 46px);
   letter-spacing: -0.02em;
   line-height: 1.1;
   color: ${({ theme }) => theme.text_primary};
@@ -41,6 +46,10 @@ const Subtitle = styled.p`
   line-height: 1.65;
   color: ${({ theme }) => theme.text_secondary};
   max-width: 640px;
+
+  @media (max-width: 600px) {
+    font-size: 14.5px;
+  }
 `;
 
 const SectionHeader = ({ label, title, subtitle }) => (

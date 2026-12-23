@@ -17,6 +17,10 @@ const Section = styled.section`
   @media (max-width: 768px) {
     padding: 72px 20px 16px;
   }
+
+  @media (max-width: 480px) {
+    padding: 56px 16px 12px;
+  }
 `;
 
 const Inner = styled.div`
@@ -29,6 +33,10 @@ const FilterBar = styled.div`
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 32px;
+
+  @media (max-width: 480px) {
+    margin-bottom: 22px;
+  }
 `;
 
 const FilterButton = styled.button`
@@ -49,6 +57,11 @@ const FilterButton = styled.button`
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
     color: ${({ theme }) => theme.text_primary};
+  }
+
+  @media (max-width: 480px) {
+    font-size: 11.5px;
+    padding: 7px 12px;
   }
 `;
 
@@ -76,17 +89,26 @@ const Backdrop = styled(motion.div)`
   align-items: center;
   justify-content: center;
   padding: 20px;
+
+  @media (max-width: 480px) {
+    padding: 12px;
+  }
 `;
 
 const ModalCard = styled(motion.div)`
   width: 100%;
   max-width: 680px;
-  max-height: 88vh;
+  max-height: 88dvh;
   overflow-y: auto;
   background: ${({ theme }) => theme.card};
   border: 1px solid ${({ theme }) => theme.border_strong};
   border-radius: 20px;
   box-shadow: ${({ theme }) => theme.shadow};
+
+  @media (max-width: 480px) {
+    max-height: 92dvh;
+    border-radius: 16px;
+  }
 `;
 
 const ModalImageWrap = styled.div`
@@ -134,6 +156,11 @@ const ModalBody = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (max-width: 480px) {
+    padding: 20px 18px 24px;
+    gap: 14px;
+  }
 `;
 
 const ModalMeta = styled.div`
@@ -146,7 +173,7 @@ const ModalMeta = styled.div`
 
 const ModalTitle = styled.h3`
   font-family: var(--font-display);
-  font-size: 32px;
+  font-size: clamp(24px, 5.5vw, 32px);
   font-weight: 500;
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.15;
@@ -157,6 +184,12 @@ const ModalDesc = styled.p`
   line-height: 1.72;
   color: ${({ theme }) => theme.text_secondary};
   white-space: pre-line;
+  overflow-wrap: break-word;
+
+  @media (max-width: 480px) {
+    font-size: 14px;
+    line-height: 1.65;
+  }
 `;
 
 const ModalSectionLabel = styled.div`
@@ -198,6 +231,9 @@ const ModalLink = styled.a`
   text-decoration: none;
   padding: 9px 16px;
   border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid
     ${({ theme, $primary }) =>
       $primary ? theme.primary : theme.border_strong};
@@ -210,6 +246,10 @@ const ModalLink = styled.a`
   &:hover {
     opacity: 0.9;
     border-color: ${({ theme }) => theme.primary};
+  }
+
+  @media (max-width: 420px) {
+    flex: 1 1 100%;
   }
 `;
 
