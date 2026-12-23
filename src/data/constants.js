@@ -1,3 +1,5 @@
+import prescriptoImg from "../images/prescripto.jpg";
+
 export const Bio = {
   name: "Balyam Tilak",
   roles: [
@@ -291,7 +293,7 @@ export const projects = [
     date: "Mar 2025",
     description:
       "Full-stack doctor appointment booking platform built as a 3-app MERN suite: a React/Vite patient portal for browsing doctors by speciality, booking slots, and paying via Stripe or Razorpay; a dedicated Admin & Doctor dashboard for managing doctors, appointments, earnings, and profiles; and an Express/MongoDB backend with JWT role-based auth (User, Doctor, Admin), bcrypt password hashing, and Cloudinary image uploads via Multer.",
-    image: "",
+    image: prescriptoImg,
     tags: [
       "React",
       "Vite",
