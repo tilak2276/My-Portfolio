@@ -117,13 +117,13 @@ const Footer = () => {
         <TopRow>
           <Logo>{Bio.name}</Logo>
           <Nav aria-label="Footer">
-            <NavLink href="#About">00. About</NavLink>
-            <NavLink href="#Skills">01. Skills</NavLink>
-            <NavLink href="#Experience">02. Experience</NavLink>
-            <NavLink href="#Projects">03. Projects</NavLink>
-            <NavLink href="#Education">04. Education</NavLink>
-            <NavLink href="#Playground">05. Playground</NavLink>
-            <NavLink href="#Contact">06. Contact</NavLink>
+            <NavLink href="#About">About</NavLink>
+            <NavLink href="#Skills">Skills</NavLink>
+            <NavLink href="#Experience">Experience</NavLink>
+            <NavLink href="#Projects">Projects</NavLink>
+            <NavLink href="#Education">Education</NavLink>
+            <NavLink href="#Playground">Playground</NavLink>
+            <NavLink href="#Contact">Contact</NavLink>
           </Nav>
         </TopRow>
 

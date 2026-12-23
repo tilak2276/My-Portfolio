@@ -2,12 +2,12 @@ import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 
 const SECTIONS = [
-  { id: "Skills", label: "01. Skills" },
-  { id: "Experience", label: "02. Experience" },
-  { id: "Projects", label: "03. Projects" },
-  { id: "Education", label: "04. Education" },
-  { id: "Playground", label: "05. Playground" },
-  { id: "Contact", label: "06. Contact" },
+  { id: "Skills", label: "Skills" },
+  { id: "Experience", label: "Experience" },
+  { id: "Projects", label: "Projects" },
+  { id: "Education", label: "Education" },
+  { id: "Playground", label: "Playground" },
+  { id: "Contact", label: "Contact" },
 ];
 
 const Rail = styled.aside`

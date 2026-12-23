@@ -83,7 +83,6 @@ const Education = () => {
     <Section id="Education">
       <Inner>
         <SectionHeader
-          index="04"
           label="Academic Background"
           title="Education"
           subtitle="Academic foundation in computer science, engineering fundamentals, and software development."
@@ -105,7 +104,7 @@ const Education = () => {
               <EarthCanvas />
             </PlanetStage>
             <PlanetCaption>
-              Fig. 04 — Interactive 3D Planet · Drag to orbit
+              Interactive 3D Planet · Drag to orbit
             </PlanetCaption>
           </PlanetCard>
         </Layout>

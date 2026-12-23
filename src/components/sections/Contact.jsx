@@ -501,7 +501,6 @@ const Contact = () => {
     <Section id="Contact">
       <Inner>
         <SectionHeader
-          index="06"
           label="Communication"
           title="Get in Touch"
           subtitle="Open to full-stack engineering roles, Android development opportunities, internships, and interesting collaborations."

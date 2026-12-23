@@ -351,7 +351,7 @@ const Hero = () => {
     <HeroSection id="About">
       <DossierFrame>
         <FrameHeader>
-          <span>+ Fig. 00 — Portfolio Dossier</span>
+          <span>Portfolio Dossier</span>
           <StatusPill>Open to Opportunities · B.Tech CSE</StatusPill>
         </FrameHeader>
 
@@ -442,7 +442,7 @@ const Hero = () => {
                 <BoyAvatarCanvas />
               </AvatarStage>
               <FigureCaption>
-                Fig. 00 — Interactive 3D Avatar · Drag to rotate
+                Interactive 3D Avatar · Drag to rotate
               </FigureCaption>
             </RightColumn>
           </motion.div>

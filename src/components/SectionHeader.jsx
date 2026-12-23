@@ -43,12 +43,10 @@ const Subtitle = styled.p`
   max-width: 640px;
 `;
 
-const SectionHeader = ({ index, label, title, subtitle }) => (
+const SectionHeader = ({ label, title, subtitle }) => (
   <HeaderWrap>
     <MetaRow>
-      <span>
-        {index} {"//"} {label}
-      </span>
+      <span>{label}</span>
       <Rule />
     </MetaRow>
     <Heading>{title}</Heading>

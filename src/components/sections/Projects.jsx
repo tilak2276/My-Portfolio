@@ -342,7 +342,6 @@ const Projects = () => {
     <Section id="Projects">
       <Inner>
         <SectionHeader
-          index="03"
           label="Selected Works"
           title="Projects"
           subtitle="Full-stack web platforms, Android applications, and machine learning projects. Click any card to inspect the full overview and tech stack."
@@ -370,11 +369,10 @@ const Projects = () => {
         </FilterBar>
 
         <Grid>
-          {filtered.map((project, idx) => (
+          {filtered.map((project) => (
             <ProjectCard
               key={`project-${project.id}`}
               project={project}
-              plateNumber={idx + 1}
               onSelect={setSelected}
             />
           ))}

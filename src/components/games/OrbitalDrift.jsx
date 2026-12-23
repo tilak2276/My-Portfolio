@@ -608,7 +608,7 @@ const OrbitalDrift = () => {
 
         {phase !== "playing" && (
           <Overlay>
-            <OverlayMeta>Fig. 05 — 3D Orbit Simulation</OverlayMeta>
+            <OverlayMeta>3D Orbit Simulation</OverlayMeta>
             <OverlayTitle>
               {phase === "idle" ? "Orbital Drift" : "Shield Depleted"}
             </OverlayTitle>

@@ -74,22 +74,6 @@ const FallbackTitle = styled.span`
   color: ${({ theme }) => theme.text_primary};
 `;
 
-const PlateBadge = styled.span`
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 4px 9px;
-  border-radius: 7px;
-  background: rgba(20, 20, 19, 0.78);
-  color: #f4f1ea;
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-`;
-
 const Body = styled.div`
   padding: 20px 22px 22px;
   display: flex;
@@ -190,7 +174,7 @@ const InspectLink = styled.span`
   color: ${({ theme }) => theme.primary};
 `;
 
-const ProjectCard = ({ project, plateNumber, onSelect }) => {
+const ProjectCard = ({ project, onSelect }) => {
   const [imgError, setImgError] = useState(false);
   const flowTags = project.tags?.slice(0, 4) || [];
   const extraCount = Math.max(0, (project.tags?.length || 0) - flowTags.length);
@@ -226,7 +210,6 @@ const ProjectCard = ({ project, plateNumber, onSelect }) => {
             onError={() => setImgError(true)}
           />
         )}
-        <PlateBadge>Plate {String(plateNumber).padStart(2, "0")}</PlateBadge>
       </MediaWrap>
 
       <Body>

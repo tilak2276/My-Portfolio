@@ -125,7 +125,6 @@ const Skills = () => {
     <Section id="Skills">
       <Inner>
         <SectionHeader
-          index="01"
           label="Technical Stack"
           title="Skills & Tools"
           subtitle="Technologies, frameworks, and platforms I use to build full-stack web apps, mobile apps, and cloud-ready systems."
@@ -142,10 +141,7 @@ const Skills = () => {
             >
               <CardHeader>
                 <CardTitle>{group.title}</CardTitle>
-                <CardCount>
-                  {String(idx + 1).padStart(2, "0")} · {group.skills.length}{" "}
-                  items
-                </CardCount>
+                <CardCount>{group.skills.length} items</CardCount>
               </CardHeader>
               <PillList>
                 {group.skills.map((item, itemIdx) => (

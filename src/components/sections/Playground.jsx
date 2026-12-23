@@ -77,7 +77,6 @@ const Playground = () => {
     <Section id="Playground">
       <Inner>
         <SectionHeader
-          index="05"
           label="Interactive Lab"
           title="Playground"
           subtitle="Two custom mini-experiences built directly in the portfolio's 3D orbital and system-architecture dossier theme."
@@ -93,7 +92,7 @@ const Playground = () => {
               onClick={() => setActiveGame("orbital")}
             >
               <PublicRounded style={{ fontSize: 16 }} />
-              01. Orbital Drift (3D)
+              Orbital Drift (3D)
             </TabBtn>
 
             <TabBtn
@@ -104,7 +103,7 @@ const Playground = () => {
               onClick={() => setActiveGame("circuit")}
             >
               <AccountTreeRounded style={{ fontSize: 16 }} />
-              02. Stack Circuit (Puzzle)
+              Stack Circuit (Puzzle)
             </TabBtn>
           </TabBar>
 

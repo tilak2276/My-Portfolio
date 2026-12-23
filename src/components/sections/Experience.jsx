@@ -44,7 +44,6 @@ const Experience = () => {
     <Section id="Experience">
       <Inner>
         <SectionHeader
-          index="02"
           label="Professional Background"
           title="Work Experience"
           subtitle="Internships across machine learning, Android development, and software engineering."

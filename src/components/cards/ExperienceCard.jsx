@@ -125,6 +125,7 @@ const Desc = styled.p`
   font-size: 14.5px;
   line-height: 1.7;
   color: ${({ theme }) => theme.text_secondary};
+  white-space: pre-line;
 `;
 
 const SkillRow = styled.div`

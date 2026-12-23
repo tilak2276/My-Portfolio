@@ -78,18 +78,8 @@ const NavLink = styled.a`
   transition: color 0.2s ease;
   white-space: nowrap;
 
-  em {
-    font-style: normal;
-    color: ${({ theme }) => theme.text_muted};
-    margin-right: 4px;
-  }
-
   &:hover {
     color: ${({ theme }) => theme.text_primary};
-  }
-
-  &:hover em {
-    color: ${({ theme }) => theme.primary};
   }
 `;
 
@@ -195,12 +185,12 @@ const MobileMenu = styled.div`
 `;
 
 const NAV_LINKS = [
-  { num: "01.", label: "Skills", href: "#Skills" },
-  { num: "02.", label: "Experience", href: "#Experience" },
-  { num: "03.", label: "Projects", href: "#Projects" },
-  { num: "04.", label: "Education", href: "#Education" },
-  { num: "05.", label: "Playground", href: "#Playground" },
-  { num: "06.", label: "Contact", href: "#Contact" },
+  { label: "Skills", href: "#Skills" },
+  { label: "Experience", href: "#Experience" },
+  { label: "Projects", href: "#Projects" },
+  { label: "Education", href: "#Education" },
+  { label: "Playground", href: "#Playground" },
+  { label: "Contact", href: "#Contact" },
 ];
 
 const Navbar = ({ isDark, onToggleTheme }) => {
@@ -219,7 +209,6 @@ const Navbar = ({ isDark, onToggleTheme }) => {
           <NavItems aria-label="Primary">
             {NAV_LINKS.map((item) => (
               <NavLink key={item.href} href={item.href}>
-                <em>{item.num}</em>
                 {item.label}
               </NavLink>
             ))}
@@ -271,7 +260,6 @@ const Navbar = ({ isDark, onToggleTheme }) => {
             href={item.href}
             onClick={() => setIsOpen(false)}
           >
-            <em>{item.num}</em>
             {item.label}
           </NavLink>
         ))}
