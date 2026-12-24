@@ -1,5 +1,6 @@
 import prescriptoImg from "../images/prescripto.jpg";
 import builderAiImg from "../images/builder-ai.jpg";
+import docuqueryImg from "../images/docuquery.png";
 
 export const Bio = {
   name: "Balyam Tilak",
@@ -286,6 +287,30 @@ export const education = [
 ];
 
 export const projects = [
+  {
+    id: 14,
+    title: "DocuQuery",
+    date: "Dec 2026",
+    description:
+      "Local-first RAG document Q&A assistant built on the MERN stack with Ollama (llama3.2) and local all-MiniLM-L6-v2 embeddings. Supports PDF, TXT, and Markdown uploads with per-page PDF extraction, SHA-256 duplicate detection, word-aligned overlapping chunking, and orphan-doc rollback. Features MongoDB Atlas Vector Search (with local cosine similarity fallback), a configurable MIN_SCORE hallucination guardrail, end-to-end SSE token streaming, clickable [1] citation pills with PDF page badges, prompt-injection system guardrails, a live Pipeline Inspector (RAM/CPU, tok/s, token counts, and exact prompts), and node:test unit tests.",
+    image: docuqueryImg,
+    tags: [
+      "React",
+      "Express.js",
+      "MongoDB Atlas",
+      "Ollama",
+      "Vite",
+      "Node.js",
+      "RAG",
+      "MiniLM Embeddings",
+      "SSE",
+      "Vector Search",
+      "PDF Parsing",
+      "node:test",
+    ],
+    category: "web app",
+    github: "https://github.com/tilak2276/DocQuery",
+  },
   {
     id: 13,
     title: "BuilderAI",
