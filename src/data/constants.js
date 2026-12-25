@@ -1,6 +1,6 @@
 import prescriptoImg from "../images/prescripto.jpg";
 import builderAiImg from "../images/builder-ai.jpg";
-import sourcequeryImg from "../images/sourcequery.jpg";
+import groundedImg from "../images/grounded.png";
 
 export const Bio = {
   name: "Balyam Tilak",
@@ -289,11 +289,11 @@ export const education = [
 export const projects = [
   {
     id: 14,
-    title: "SourceQuery",
+    title: "Grounded",
     date: "Dec 2026",
     description:
-      "Full-stack document and live GitHub repository Q&A workbench built with React, Vite, Express 5, and MongoDB. Combines Document RAG (PDF/TXT/MD per-page extraction, SHA-256 deduplication, local all-MiniLM-L6-v2 embeddings, Atlas $vectorSearch with local cosine fallback) with zero-clone live GitHub code Q&A (Trees API, LLM file selector, clickable blob links). Includes an endless Interview mode with Foundations/Intermediate/Senior difficulty, 0–10 grounded grading, probing follow-ups, and revealable model answers; built-in email/password auth (crypto.scrypt, MongoDB httpOnly sessions, per-user isolation, rate limiting); multi-provider LLM routing (Gemini, Groq, OpenRouter, Ollama, Claude); SSE streaming with [1] citations; a Pipeline Inspector; and 25 node:test unit tests.",
-    image: sourcequeryImg,
+      "Full-stack workspace for cited Q&A and endless mock interviews across uploaded documents (PDF, TXT, MD) and live GitHub repositories. Built with React, Vite, Express 5, and MongoDB, combining Document RAG (per-page extraction, SHA-256 deduplication, local all-MiniLM-L6-v2 embeddings, Atlas $vectorSearch with local cosine fallback) with zero-clone live GitHub code Q&A (Trees API, LLM file selector, clickable blob links). Includes an endless Interview mode with Foundations/Intermediate/Senior difficulty, 0–10 grounded grading, probing follow-ups, and revealable model answers; built-in email/password auth (crypto.scrypt, MongoDB httpOnly sessions, per-user isolation, rate limiting); multi-provider LLM routing (Gemini, Groq, OpenRouter, Ollama, Claude); SSE streaming with [1] citations; a Pipeline Inspector; and 25 node:test unit tests.",
+    image: groundedImg,
     tags: [
       "React",
       "Vite",
