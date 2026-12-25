@@ -341,7 +341,7 @@ export const projects = [
     title: "Prescripto",
     date: "Mar 2025",
     description:
-      "Full-stack doctor appointment booking platform built as a 3-app MERN suite: a React/Vite patient portal for browsing doctors by speciality, booking slots, and paying via Stripe or Razorpay; a dedicated Admin & Doctor dashboard for managing doctors, appointments, earnings, and profiles; and an Express/MongoDB backend with JWT role-based auth (User, Doctor, Admin), bcrypt password hashing, and Cloudinary image uploads via Multer.",
+      "Full-stack healthcare appointment booking platform built as a 3-app MERN suite: a React/Vite patient portal (live search, Available Only filter, fee/experience sorting, URL-synced filters, a symptom-to-speciality triage finder, Stripe & Razorpay payments, and printable PDF receipts); a role-guarded Admin & Doctor dashboard (custom SVG analytics charts, appointment search/filtering/pagination, CSV export, and Cloudinary doctor management); and a hardened Express/MongoDB backend with atomic slot booking (findOneAndUpdate) to prevent double-bookings, JWT role-based auth (7d expiry) with bcrypt hashing, sliding-window rate limiting, security headers, lazy payment init, OpenAPI 3.0 / Swagger docs, Docker Compose, and node:test tests.",
     image: prescriptoImg,
     tags: [
       "React",
@@ -354,6 +354,9 @@ export const projects = [
       "Cloudinary",
       "Stripe",
       "Razorpay",
+      "Swagger / OpenAPI",
+      "Docker",
+      "node:test",
     ],
     category: "web app",
     github: "https://github.com/tilak2276/Prescripto",
