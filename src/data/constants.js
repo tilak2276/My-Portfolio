@@ -1,6 +1,6 @@
 import prescriptoImg from "../images/prescripto.jpg";
 import builderAiImg from "../images/builder-ai.jpg";
-import docuqueryImg from "../images/docuquery.png";
+import sourcequeryImg from "../images/sourcequery.jpg";
 
 export const Bio = {
   name: "Balyam Tilak",
@@ -289,27 +289,27 @@ export const education = [
 export const projects = [
   {
     id: 14,
-    title: "DocuQuery",
+    title: "SourceQuery",
     date: "Dec 2026",
     description:
-      "Local-first RAG document Q&A assistant built on the MERN stack with Ollama (llama3.2) and local all-MiniLM-L6-v2 embeddings. Supports PDF, TXT, and Markdown uploads with per-page PDF extraction, SHA-256 duplicate detection, word-aligned overlapping chunking, and orphan-doc rollback. Features MongoDB Atlas Vector Search (with local cosine similarity fallback), a configurable MIN_SCORE hallucination guardrail, end-to-end SSE token streaming, clickable [1] citation pills with PDF page badges, prompt-injection system guardrails, a live Pipeline Inspector (RAM/CPU, tok/s, token counts, and exact prompts), and node:test unit tests.",
-    image: docuqueryImg,
+      "Full-stack document and live GitHub repository Q&A workbench built with React, Vite, Express 5, and MongoDB. Combines Document RAG (PDF/TXT/MD per-page extraction, SHA-256 deduplication, local all-MiniLM-L6-v2 embeddings, Atlas $vectorSearch with local cosine fallback) with zero-clone live GitHub code Q&A (Trees API, LLM file selector, clickable blob links). Includes an endless Interview mode with Foundations/Intermediate/Senior difficulty, 0–10 grounded grading, probing follow-ups, and revealable model answers; built-in email/password auth (crypto.scrypt, MongoDB httpOnly sessions, per-user isolation, rate limiting); multi-provider LLM routing (Gemini, Groq, OpenRouter, Ollama, Claude); SSE streaming with [1] citations; a Pipeline Inspector; and 25 node:test unit tests.",
+    image: sourcequeryImg,
     tags: [
       "React",
-      "Express.js",
-      "MongoDB Atlas",
-      "Ollama",
       "Vite",
-      "Node.js",
+      "Express.js",
+      "MongoDB",
       "RAG",
-      "MiniLM Embeddings",
+      "GitHub API",
+      "Gemini / Ollama",
       "SSE",
+      "MiniLM Embeddings",
+      "Auth & Sessions",
       "Vector Search",
-      "PDF Parsing",
       "node:test",
     ],
     category: "web app",
-    github: "https://github.com/tilak2276/DocQuery",
+    github: "https://github.com/tilak2276/SourceQuery",
   },
   {
     id: 13,
