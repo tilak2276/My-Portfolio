@@ -154,6 +154,8 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
+  const lastFocusedRef = useRef(null);
 
   const actions = useMemo(() => {
     const sections = [
@@ -201,7 +203,7 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
       },
     ];
 
-    const projectItems = projects.slice(0, 6).map((p) => ({
+    const projectItems = projects.map((p) => ({
       id: `proj-${p.id}`,
       group: "Projects",
       label: p.title,
@@ -227,17 +229,32 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
 
   useEffect(() => {
     if (open) {
+      lastFocusedRef.current = document.activeElement;
       setQuery("");
       setActiveIndex(0);
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = "hidden";
       requestAnimationFrame(() => inputRef.current?.focus());
+
+      const onWindowKeyDown = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onClose();
+        }
+      };
+      window.addEventListener("keydown", onWindowKeyDown);
+
       return () => {
         document.body.style.overflow = prevOverflow;
+        window.removeEventListener("keydown", onWindowKeyDown);
+        if (lastFocusedRef.current && lastFocusedRef.current.focus) {
+          lastFocusedRef.current.focus();
+          lastFocusedRef.current = null;
+        }
       };
     }
     return undefined;
-  }, [open]);
+  }, [open, onClose]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -263,9 +280,20 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
   };
 
   const handleKeyDown = (e) => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
+    if (e.key === "Tab" && panelRef.current) {
+      const focusable = panelRef.current.querySelectorAll(
+        'input:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((prev) =>
@@ -295,6 +323,7 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
           onClick={onClose}
         >
           <Panel
+            ref={panelRef}
             role="dialog"
             aria-modal="true"
             aria-label="Quick navigation command palette"

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Link as LinkR } from "react-router-dom";
 import styled, { useTheme } from "styled-components";
 import { Bio } from "../data/constants";
 import {
@@ -64,7 +63,7 @@ const NavbarContainer = styled.div`
   }
 `;
 
-const NavLogo = styled(LinkR)`
+const NavLogo = styled.a`
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 500;
@@ -268,6 +267,7 @@ const MobileMenu = styled.div`
   transform: ${({ $isOpen }) =>
     $isOpen ? "translateY(0)" : "translateY(-8px)"};
   opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
+  visibility: ${({ $isOpen }) => ($isOpen ? "visible" : "hidden")};
   pointer-events: ${({ $isOpen }) => ($isOpen ? "auto" : "none")};
   z-index: 49;
 
@@ -324,7 +324,13 @@ const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
       <SkipLink href="#main-content">Skip to content</SkipLink>
       <Nav>
         <NavbarContainer>
-          <NavLogo to="/">
+          <NavLogo
+            href="#About"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          >
             <LogoMark aria-hidden="true" />
             <span>{Bio.name}</span>
           </NavLogo>

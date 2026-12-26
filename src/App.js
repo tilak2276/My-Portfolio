@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import styled, { ThemeProvider } from "styled-components";
-import { BrowserRouter } from "react-router-dom";
 import { darkTheme, lightTheme } from "./utils/Themes";
 import Navbar from "./components/Navbar";
 import Hero from "./components/sections/Hero";
@@ -82,35 +81,33 @@ function App() {
 
   return (
     <ThemeProvider theme={isDark ? darkTheme : lightTheme}>
-      <BrowserRouter>
-        <Body>
-          <Particles />
-          <Navbar
-            isDark={isDark}
-            onToggleTheme={handleToggleTheme}
-            onOpenPalette={handleOpenPalette}
-          />
-          <ScrollProgress />
-          <FloatingIndex />
-          <ScrollSatellite />
-          <CommandPalette
-            open={paletteOpen}
-            onClose={handleClosePalette}
-            isDark={isDark}
-            onToggleTheme={handleToggleTheme}
-          />
-          <Main id="main-content" tabIndex={-1}>
-            <Hero />
-            <Skills />
-            <Experience />
-            <Projects />
-            <Education />
-            <Playground />
-            <Contact />
-          </Main>
-          <Footer />
-        </Body>
-      </BrowserRouter>
+      <Body>
+        <Particles />
+        <Navbar
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+          onOpenPalette={handleOpenPalette}
+        />
+        <ScrollProgress />
+        <FloatingIndex />
+        <ScrollSatellite />
+        <CommandPalette
+          open={paletteOpen}
+          onClose={handleClosePalette}
+          isDark={isDark}
+          onToggleTheme={handleToggleTheme}
+        />
+        <Main id="main-content" tabIndex={-1}>
+          <Hero />
+          <Skills />
+          <Experience />
+          <Projects />
+          <Education />
+          <Playground />
+          <Contact />
+        </Main>
+        <Footer />
+      </Body>
     </ThemeProvider>
   );
 }

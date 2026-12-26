@@ -2,7 +2,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import CanvasBoundary from "./CanvasBoundary";
+import CanvasBoundary, { CanvasOverlayFallback } from "./CanvasBoundary";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const COLORS = {
@@ -614,8 +614,10 @@ const BoyModel = ({ reducedMotion }) => {
 const BoyAvatarCanvas = () => {
   const reducedMotion = usePrefersReducedMotion();
   const [contextLost, setContextLost] = useState(false);
+  const cleanupRef = useRef(null);
 
   const handleCreated = useCallback(({ gl }) => {
+    if (cleanupRef.current) cleanupRef.current();
     const dom = gl.domElement;
     const onLost = (event) => {
       event.preventDefault();
@@ -626,59 +628,65 @@ const BoyAvatarCanvas = () => {
     };
     dom.addEventListener("webglcontextlost", onLost, false);
     dom.addEventListener("webglcontextrestored", onRestored, false);
+    cleanupRef.current = () => {
+      dom.removeEventListener("webglcontextlost", onLost, false);
+      dom.removeEventListener("webglcontextrestored", onRestored, false);
+    };
   }, []);
 
   useEffect(() => {
-    setContextLost(false);
+    return () => {
+      if (cleanupRef.current) {
+        cleanupRef.current();
+        cleanupRef.current = null;
+      }
+    };
   }, []);
-
-  if (contextLost) {
-    return (
-      <CanvasBoundary
-        title="3D avatar paused"
-        message="WebGL context was lost. Reload to restore it"
-      >
-        <div />
-      </CanvasBoundary>
-    );
-  }
 
   return (
     <CanvasBoundary
       title="3D avatar unavailable"
       message="Interactive avatar requires WebGL support"
     >
-      <Canvas
-        frameloop={reducedMotion ? "demand" : "always"}
-        dpr={[1, 2]}
-        camera={{ position: [0, 0.42, 6.25], fov: 36 }}
-        gl={{ antialias: true, alpha: true }}
-        onCreated={handleCreated}
-        style={{ width: "100%", height: "100%", cursor: "grab" }}
-        aria-label="Interactive 3D waving character avatar"
-        role="img"
-      >
-        <ambientLight intensity={0.75} />
-        <hemisphereLight args={["#e8e0ff", "#251c45", 0.65]} />
-        <directionalLight position={[4, 6, 5]} intensity={1.35} color="#ffffff" />
-        <directionalLight
-          position={[-4, 2, -3]}
-          intensity={0.75}
-          color="#a78bfa"
-        />
-        <pointLight position={[0, -1, 2]} intensity={0.6} color="#854CE6" />
-        <Suspense fallback={null}>
-          <BoyModel reducedMotion={reducedMotion} />
-        </Suspense>
-        <OrbitControls
-          enableZoom={false}
-          enablePan={false}
-          minPolarAngle={Math.PI / 3}
-          maxPolarAngle={Math.PI / 1.75}
-          enableDamping
-          dampingFactor={0.08}
-        />
-      </Canvas>
+      <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        <Canvas
+          frameloop={reducedMotion ? "demand" : "always"}
+          dpr={[1, 2]}
+          camera={{ position: [0, 0.42, 6.25], fov: 36 }}
+          gl={{ antialias: true, alpha: true }}
+          onCreated={handleCreated}
+          style={{ width: "100%", height: "100%", cursor: "grab" }}
+          aria-label="Interactive 3D waving character avatar"
+          role="img"
+        >
+          <ambientLight intensity={0.75} />
+          <hemisphereLight args={["#e8e0ff", "#251c45", 0.65]} />
+          <directionalLight position={[4, 6, 5]} intensity={1.35} color="#ffffff" />
+          <directionalLight
+            position={[-4, 2, -3]}
+            intensity={0.75}
+            color="#a78bfa"
+          />
+          <pointLight position={[0, -1, 2]} intensity={0.6} color="#854CE6" />
+          <Suspense fallback={null}>
+            <BoyModel reducedMotion={reducedMotion} />
+          </Suspense>
+          <OrbitControls
+            enableZoom={false}
+            enablePan={false}
+            minPolarAngle={Math.PI / 3}
+            maxPolarAngle={Math.PI / 1.75}
+            enableDamping
+            dampingFactor={0.08}
+          />
+        </Canvas>
+        {contextLost && (
+          <CanvasOverlayFallback
+            title="3D avatar paused"
+            message="WebGL context was lost. It will restore automatically or on reload."
+          />
+        )}
+      </div>
     </CanvasBoundary>
   );
 };

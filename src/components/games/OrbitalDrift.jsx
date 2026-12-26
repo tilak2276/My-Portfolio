@@ -282,6 +282,10 @@ const OrbitalScene = ({
     lastKindsRef.current.fill(null);
   }, [runId]);
 
+  useEffect(() => {
+    lastKindsRef.current.fill(null);
+  }, [positiveColor, negativeColor]);
+
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const s = stateRef.current;
@@ -539,7 +543,10 @@ const OrbitalDrift = () => {
     });
   }, []);
 
+  const glCleanupRef = useRef(null);
+
   const handleCreated = useCallback(({ gl }) => {
+    if (glCleanupRef.current) glCleanupRef.current();
     const dom = gl.domElement;
     const onLost = (event) => {
       event.preventDefault();
@@ -550,6 +557,19 @@ const OrbitalDrift = () => {
     };
     dom.addEventListener("webglcontextlost", onLost, false);
     dom.addEventListener("webglcontextrestored", onRestored, false);
+    glCleanupRef.current = () => {
+      dom.removeEventListener("webglcontextlost", onLost, false);
+      dom.removeEventListener("webglcontextrestored", onRestored, false);
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (glCleanupRef.current) {
+        glCleanupRef.current();
+        glCleanupRef.current = null;
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -658,7 +678,28 @@ const OrbitalDrift = () => {
           title="WebGL is unavailable"
           message="Try the Stack circuit tab to play the architecture puzzle"
         >
-          {contextLost ? (
+          <Canvas
+            frameloop={frameloop}
+            dpr={[1, 2]}
+            camera={{ position: [0, 0, 7.2], fov: 44 }}
+            gl={{ antialias: true, alpha: true }}
+            onCreated={handleCreated}
+          >
+            <OrbitalScene
+              playing={phase === "playing"}
+              primaryColor={theme.primary}
+              positiveColor={theme.positive}
+              negativeColor={theme.negative}
+              isDark={theme.mode === "dark"}
+              reducedMotion={reducedMotion}
+              keysRef={keysRef}
+              pointerAngleRef={pointerAngleRef}
+              runId={runId}
+              onStatsChange={handleStatsChange}
+              onGameOver={handleGameOver}
+            />
+          </Canvas>
+          {contextLost && (
             <Overlay>
               <OverlayMeta>WebGL paused</OverlayMeta>
               <OverlayTitle>Graphics context lost</OverlayTitle>
@@ -666,28 +707,6 @@ const OrbitalDrift = () => {
                 Reload the page or switch to the Stack circuit tab
               </OverlayDesc>
             </Overlay>
-          ) : (
-            <Canvas
-              frameloop={frameloop}
-              dpr={[1, 2]}
-              camera={{ position: [0, 0, 7.2], fov: 44 }}
-              gl={{ antialias: true, alpha: true }}
-              onCreated={handleCreated}
-            >
-              <OrbitalScene
-                playing={phase === "playing"}
-                primaryColor={theme.primary}
-                positiveColor={theme.positive}
-                negativeColor={theme.negative}
-                isDark={theme.mode === "dark"}
-                reducedMotion={reducedMotion}
-                keysRef={keysRef}
-                pointerAngleRef={pointerAngleRef}
-                runId={runId}
-                onStatsChange={handleStatsChange}
-                onGameOver={handleGameOver}
-              />
-            </Canvas>
           )}
         </CanvasBoundary>
 

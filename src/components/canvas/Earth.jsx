@@ -1,8 +1,8 @@
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { useTheme } from "styled-components";
-import CanvasBoundary from "./CanvasBoundary";
+import CanvasBoundary, { CanvasOverlayFallback } from "./CanvasBoundary";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const MODEL_PATH = `${process.env.PUBLIC_URL}/planet/scene.gltf`;
@@ -29,10 +29,12 @@ const EarthCanvas = ({ paused = false }) => {
   const theme = useTheme();
   const prefersReducedMotion = usePrefersReducedMotion();
   const [contextLost, setContextLost] = useState(false);
+  const cleanupRef = useRef(null);
 
   const shouldAutoRotate = !paused && !prefersReducedMotion;
 
   const handleCreated = useCallback(({ gl }) => {
+    if (cleanupRef.current) cleanupRef.current();
     const dom = gl.domElement;
     const onLost = (event) => {
       event.preventDefault();
@@ -43,57 +45,63 @@ const EarthCanvas = ({ paused = false }) => {
     };
     dom.addEventListener("webglcontextlost", onLost, false);
     dom.addEventListener("webglcontextrestored", onRestored, false);
+    cleanupRef.current = () => {
+      dom.removeEventListener("webglcontextlost", onLost, false);
+      dom.removeEventListener("webglcontextrestored", onRestored, false);
+    };
   }, []);
 
   useEffect(() => {
-    setContextLost(false);
+    return () => {
+      if (cleanupRef.current) {
+        cleanupRef.current();
+        cleanupRef.current = null;
+      }
+    };
   }, []);
-
-  if (contextLost) {
-    return (
-      <CanvasBoundary
-        title="3D globe paused"
-        message="WebGL context was lost. Reload or scroll back to restore it"
-      >
-        <div />
-      </CanvasBoundary>
-    );
-  }
 
   return (
     <CanvasBoundary
       title="3D globe unavailable"
       message="Interactive globe requires WebGL support"
     >
-      <Canvas
-        frameloop={shouldAutoRotate ? "always" : "demand"}
-        dpr={[1, 2]}
-        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
-        camera={{
-          fov: 45,
-          near: 0.1,
-          far: 100,
-          position: [-4.4, 2.8, 6.2],
-        }}
-        onCreated={handleCreated}
-        aria-label="Interactive 3D stylized planet globe"
-        role="img"
-      >
-        <Suspense fallback={null}>
-          <OrbitControls
-            autoRotate={shouldAutoRotate}
-            autoRotateSpeed={0.9}
-            enableZoom={false}
-            enablePan={false}
-            maxPolarAngle={Math.PI / 2}
-            minPolarAngle={Math.PI / 2.6}
+      <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        <Canvas
+          frameloop={shouldAutoRotate ? "always" : "demand"}
+          dpr={[1, 2]}
+          gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
+          camera={{
+            fov: 45,
+            near: 0.1,
+            far: 100,
+            position: [-4.4, 2.8, 6.2],
+          }}
+          onCreated={handleCreated}
+          aria-label="Interactive 3D stylized planet globe"
+          role="img"
+        >
+          <Suspense fallback={null}>
+            <OrbitControls
+              autoRotate={shouldAutoRotate}
+              autoRotateSpeed={0.9}
+              enableZoom={false}
+              enablePan={false}
+              maxPolarAngle={Math.PI / 2}
+              minPolarAngle={Math.PI / 2.6}
+            />
+            <EarthModel
+              accentColor={theme.primary}
+              isDark={theme.mode === "dark"}
+            />
+          </Suspense>
+        </Canvas>
+        {contextLost && (
+          <CanvasOverlayFallback
+            title="3D globe paused"
+            message="WebGL context was lost. It will restore automatically or on reload."
           />
-          <EarthModel
-            accentColor={theme.primary}
-            isDark={theme.mode === "dark"}
-          />
-        </Suspense>
-      </Canvas>
+        )}
+      </div>
     </CanvasBoundary>
   );
 };

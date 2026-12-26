@@ -9,17 +9,8 @@ import {
   useVelocity,
 } from "framer-motion";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { NAV_SECTIONS, useActiveSection } from "../hooks/useActiveSection";
 import { EASE_OUT } from "../utils/motion";
-
-const SECTION_IDS = [
-  { id: "About", label: "About" },
-  { id: "Skills", label: "Skills" },
-  { id: "Experience", label: "Experience" },
-  { id: "Projects", label: "Projects" },
-  { id: "Education", label: "Education" },
-  { id: "Playground", label: "Playground" },
-  { id: "Contact", label: "Contact" },
-];
 
 const pingWave = keyframes`
   0% {
@@ -202,7 +193,12 @@ const ScrollSatellite = () => {
   );
 
   const [pct, setPct] = useState(0);
-  const [sectionLabel, setSectionLabel] = useState("About");
+  const activeSectionId = useActiveSection({
+    sections: NAV_SECTIONS,
+    offsetRatio: 0.4,
+  });
+  const sectionLabel =
+    NAV_SECTIONS.find((s) => s.id === activeSectionId)?.label || "About";
   const [hovered, setHovered] = useState(false);
   const [pingKey, setPingKey] = useState(0);
   const pingTimeoutRef = useRef(null);
@@ -214,30 +210,6 @@ const ScrollSatellite = () => {
     });
     return () => unsub();
   }, [scrollYProgress]);
-
-  useEffect(() => {
-    const updateSection = () => {
-      const marker = window.scrollY + window.innerHeight * 0.4;
-      let current = SECTION_IDS[0].label;
-      for (const s of SECTION_IDS) {
-        const el = document.getElementById(s.id);
-        if (el && el.offsetTop <= marker) {
-          current = s.label;
-        }
-      }
-      if (
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 40
-      ) {
-        current = SECTION_IDS[SECTION_IDS.length - 1].label;
-      }
-      setSectionLabel(current);
-    };
-
-    updateSection();
-    window.addEventListener("scroll", updateSection, { passive: true });
-    return () => window.removeEventListener("scroll", updateSection);
-  }, []);
 
   useEffect(() => {
     return () => {

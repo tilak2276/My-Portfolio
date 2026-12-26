@@ -497,6 +497,16 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (sending) return;
+
+    if (!fullName.trim() || !message.trim()) {
+      setStatus({
+        error: true,
+        text: "Please enter your name and message before sending.",
+      });
+      return;
+    }
+
     const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID;
     const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID;
     const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
@@ -504,7 +514,7 @@ const Contact = () => {
     if (!serviceId || !templateId || !publicKey) {
       setStatus({
         error: true,
-        text: "Email service is not configured yet. Please set the REACT_APP_EMAILJS_* variables in .env.local.",
+        text: "The contact form is temporarily unavailable. Please reach out via LinkedIn or GitHub.",
       });
       return;
     }

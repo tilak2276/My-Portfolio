@@ -1,0 +1,174 @@
+import "@testing-library/jest-dom";
+import React from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { ThemeProvider } from "styled-components";
+import { darkTheme } from "./utils/Themes";
+import { formatCategory, getInitials } from "./utils/format";
+import Contact from "./components/sections/Contact";
+import StackCircuit from "./components/games/StackCircuit";
+import CommandPalette from "./components/CommandPalette";
+
+// Mock emailjs so tests never touch the network
+jest.mock("@emailjs/browser", () => ({
+  __esModule: true,
+  default: { sendForm: jest.fn() },
+}));
+
+beforeAll(() => {
+  if (!window.IntersectionObserver) {
+    window.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
+  }
+});
+
+const renderWithTheme = (ui) =>
+  render(<ThemeProvider theme={darkTheme}>{ui}</ThemeProvider>);
+
+describe("format helpers", () => {
+  test("getInitials skips connector words and handles empty input", () => {
+    expect(
+      getInitials("Centurion University of Technology and Management")
+    ).toBe("CU");
+    expect(getInitials("")).toBe("?");
+  });
+
+  test("formatCategory capitalizes first letter", () => {
+    expect(formatCategory("web app")).toBe("Web app");
+    expect(formatCategory("")).toBe("");
+  });
+});
+
+describe("Contact form", () => {
+  const ORIGINAL_ENV = process.env;
+
+  beforeEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    delete process.env.REACT_APP_EMAILJS_SERVICE_ID;
+    delete process.env.REACT_APP_EMAILJS_TEMPLATE_ID;
+    delete process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
+  });
+
+  afterAll(() => {
+    process.env = ORIGINAL_ENV;
+  });
+
+  test("rejects whitespace-only name or message", () => {
+    renderWithTheme(<Contact />);
+    fireEvent.change(screen.getByLabelText(/Full name/i), {
+      target: { value: "   " },
+    });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "a@b.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Message/i), {
+      target: { value: "   " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Send career inquiry/i }));
+
+    expect(
+      screen.getByText(/Please enter your name and message/i)
+    ).toBeInTheDocument();
+  });
+
+  test("shows visitor-friendly message when EmailJS env vars are missing", () => {
+    renderWithTheme(<Contact />);
+    fireEvent.change(screen.getByLabelText(/Full name/i), {
+      target: { value: "Maya Chen" },
+    });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "maya@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Message/i), {
+      target: { value: "Hello!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Send career inquiry/i }));
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent(/temporarily unavailable/i);
+    expect(status).not.toHaveTextContent(/REACT_APP_EMAILJS/i);
+    expect(status).not.toHaveTextContent(/\.env/i);
+  });
+
+  test("guards against duplicate submit while sending", () => {
+    const emailjs = require("@emailjs/browser").default;
+    emailjs.sendForm.mockImplementation(() => new Promise(() => {}));
+    process.env.REACT_APP_EMAILJS_SERVICE_ID = "svc";
+    process.env.REACT_APP_EMAILJS_TEMPLATE_ID = "tpl";
+    process.env.REACT_APP_EMAILJS_PUBLIC_KEY = "key";
+
+    renderWithTheme(<Contact />);
+    fireEvent.change(screen.getByLabelText(/Full name/i), {
+      target: { value: "Maya Chen" },
+    });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "maya@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText(/Message/i), {
+      target: { value: "Hello!" },
+    });
+
+    const form = screen.getByRole("button", { name: /Send career inquiry/i }).closest("form");
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+
+    expect(emailjs.sendForm).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("StackCircuit", () => {
+  test("verifies correct pipeline order and increments solved count", () => {
+    renderWithTheme(<StackCircuit />);
+
+    const verifyBtn = screen.getByRole("button", { name: /Verify pipeline/i });
+    expect(verifyBtn).toBeDisabled();
+
+    // Place in the correct MERN order: React UI -> Express API -> JWT middleware -> MongoDB
+    fireEvent.click(screen.getByRole("button", { name: /React UI/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Express API/i }));
+    fireEvent.click(screen.getByRole("button", { name: /JWT middleware/i }));
+    fireEvent.click(screen.getByRole("button", { name: /MongoDB/i }));
+
+    expect(verifyBtn).toBeEnabled();
+    fireEvent.click(verifyBtn);
+
+    expect(screen.getByRole("status")).toHaveTextContent(/Pipeline verified/i);
+    expect(screen.getByText("1 / 3")).toBeInTheDocument();
+  });
+
+  test("reports mismatch when pipeline order is wrong", () => {
+    renderWithTheme(<StackCircuit />);
+
+    fireEvent.click(screen.getByRole("button", { name: /MongoDB/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Express API/i }));
+    fireEvent.click(screen.getByRole("button", { name: /JWT middleware/i }));
+    fireEvent.click(screen.getByRole("button", { name: /React UI/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Verify pipeline/i }));
+
+    expect(screen.getByRole("status")).toHaveTextContent(/Sequence mismatch/i);
+  });
+});
+
+describe("CommandPalette", () => {
+  test("searches projects beyond index 6 and closes on Escape", () => {
+    const onClose = jest.fn();
+    renderWithTheme(
+      <CommandPalette
+        open
+        onClose={onClose}
+        isDark
+        onToggleTheme={() => {}}
+      />
+    );
+
+    const input = screen.getByLabelText(/Search commands/i);
+    fireEvent.change(input, { target: { value: "Face Recognition" } });
+
+    expect(screen.getByRole("option", { name: /Face Recognition/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

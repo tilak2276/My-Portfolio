@@ -2,14 +2,7 @@ import React, { useState } from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { EASE_OUT } from "../../utils/motion";
-
-const getInitials = (name = "") =>
-  name
-    .split(/[\s,]+/)
-    .filter((word) => word && !["of", "and", "the"].includes(word.toLowerCase()))
-    .slice(0, 2)
-    .map((word) => word[0].toUpperCase())
-    .join("") || "?";
+import { getInitials } from "../../utils/format";
 
 const Row = styled(motion.article)`
   display: flex;

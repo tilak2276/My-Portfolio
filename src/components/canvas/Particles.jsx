@@ -76,16 +76,31 @@ const Particles = () => {
       });
     };
 
+    let lastSeedWidth = 0;
+    let lastSeedHeight = 0;
+
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      const nextWidth = window.innerWidth;
+      const nextHeight = window.innerHeight;
+      const shouldReseed =
+        particles.length === 0 ||
+        nextWidth !== lastSeedWidth ||
+        Math.abs(nextHeight - lastSeedHeight) > 120;
+
+      width = nextWidth;
+      height = nextHeight;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      seedParticles();
+
+      if (shouldReseed) {
+        seedParticles();
+        lastSeedWidth = nextWidth;
+        lastSeedHeight = nextHeight;
+      }
     };
 
     const starColor = theme.star_color;

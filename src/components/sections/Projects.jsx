@@ -6,6 +6,7 @@ import { projects } from "../../data/constants";
 import ProjectCard from "../cards/ProjectCard";
 import SectionHeader from "../SectionHeader";
 import { EASE_OUT } from "../../utils/motion";
+import { formatCategory } from "../../utils/format";
 
 const Section = styled.section`
   position: relative;
@@ -99,6 +100,7 @@ const FeaturedList = styled.div`
 `;
 
 const FeaturedPlate = styled(motion.article)`
+  position: relative;
   display: grid;
   grid-template-columns: ${({ $reverse }) =>
     $reverse
@@ -233,7 +235,26 @@ const FeaturedActions = styled.div`
   padding-top: 8px;
 `;
 
+const PlateTrigger = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+  }
+`;
+
 const PlateLink = styled.a`
+  position: relative;
+  z-index: 1;
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
@@ -447,9 +468,6 @@ const CATEGORIES = [
   { key: "machine learning", label: "Machine learning" },
 ];
 
-const formatCategory = (cat = "") =>
-  cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : "";
-
 const ProjectModal = ({ project, onClose }) => {
   const [imgError, setImgError] = useState(false);
 
@@ -628,15 +646,6 @@ const Projects = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.42, ease: EASE_OUT }}
-                onClick={() => handleSelect(project)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handleSelect(project);
-                  }
-                }}
               >
                 <FeaturedMedia $reverse={idx % 2 === 1}>
                   <FeaturedImg src={project.image} alt={project.title} />
@@ -648,7 +657,14 @@ const Projects = () => {
                     </FeaturedIndex>
                     <span>{project.date}</span>
                   </FeaturedMeta>
-                  <FeaturedTitle>{project.title}</FeaturedTitle>
+                  <FeaturedTitle>
+                    <PlateTrigger
+                      type="button"
+                      onClick={() => handleSelect(project)}
+                    >
+                      {project.title}
+                    </PlateTrigger>
+                  </FeaturedTitle>
                   <FeaturedDesc>{project.description}</FeaturedDesc>
                   <FeaturedTags>
                     {(project.tags || []).slice(0, 6).map((tag) => (

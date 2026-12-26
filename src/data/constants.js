@@ -207,11 +207,9 @@ export const experiences = [
       "Isolation Forest",
       "Hyperparameter Tuning",
     ],
-    doc: "https://firebasestorage.googleapis.com/v0/b/flexi-coding.appspot.com/o/Screenshot%20from%202024-01-25%2022-38-31.png?alt=media&token=2785903f-1a4e-41f5-afd2-6adcfe56d058",
   },
   {
     id: 2,
-    img: "https://media.licdn.com/dms/image/v2/C560BAQHHBElPR3DSOA/company-logo_200_200/company-logo_200_200/0/1676655486977?e=1747872000&v=beta&t=iRuX__w696P-_heODRA8HDhe2iGW18VxMXnK9m4NpAA",
     role: "Android Development Intern",
     company: "Acmegrade",
     date: "Jan – Mar 2023 | Remote",
@@ -224,7 +222,6 @@ export const experiences = [
       "Glide",
       "XML",
     ],
-    doc: "https://media.licdn.com/dms/image/v2/D4D2DAQF1TxqJ8kcINg/profile-treasury-image-shrink_800_800/profile-treasury-image-shrink_800_800/0/1726317172068?e=1743256800&v=beta&t=VbFIfNW4tzkxmu-WYxzZ5ZfjWZeK-AZTNsxBTLHOJrY",
   },
 ];
 
@@ -249,7 +246,6 @@ export const education = [
   },
   {
     id: 2,
-    img: "https://media.licdn.com/dms/image/v2/C4E0BAQHFQSPhNjKYQw/company-logo_200_200/company-logo_200_200/0/1630652209105?e=1747872000&v=beta&t=1KVHXSyAbrmXmTgglxabAFPPLzVaJICX3cGPA95Eqj0",
     school: "Christopher Day School, Kharagpur",
     date: "Apr 2018 - Apr 2019",
     grade: "88.97%",
@@ -358,7 +354,7 @@ export const projects = [
     title: "Trackify",
     date: "Jun 2023 - Jul 2023",
     description:
-      "Trackify is a web application designed to streamline task management and enhance productivity in the workplace. It provides a user-friendly interface for employers to keep track of their employees' daily work activities and empowers employees to log their tasks efficiently. \nAdmin Credentials: # Email: testadmin@gmail.com #Password- 123@testadmin, Employee Credentials:	#Email: testemployee@gmail.com	#Password- 123@Testemployee",
+      "Trackify is a web application designed to streamline task management and enhance productivity in the workplace. It provides a user-friendly interface for employers to keep track of their employees' daily work activities and empowers employees to log their tasks efficiently.",
     image:
       "https://user-images.githubusercontent.com/64485885/255202416-e1f89b04-2788-45b0-abc2-9dec616669e2.png",
     tags: [

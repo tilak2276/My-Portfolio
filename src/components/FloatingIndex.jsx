@@ -1,14 +1,8 @@
 import React, { useEffect, useState } from "react";
 import styled from "styled-components";
+import { NAV_SECTIONS, useActiveSection } from "../hooks/useActiveSection";
 
-const SECTIONS = [
-  { id: "Skills", num: "01", label: "Skills" },
-  { id: "Experience", num: "02", label: "Experience" },
-  { id: "Projects", num: "03", label: "Projects" },
-  { id: "Education", num: "04", label: "Education" },
-  { id: "Playground", num: "05", label: "Playground" },
-  { id: "Contact", num: "06", label: "Contact" },
-];
+const SECTIONS = NAV_SECTIONS.filter((s) => s.num);
 
 const Rail = styled.aside`
   position: fixed;
@@ -80,38 +74,32 @@ const Num = styled.span`
 `;
 
 const FloatingIndex = () => {
-  const [activeId, setActiveId] = useState("Skills");
+  const [visible, setVisible] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia
+      ? window.matchMedia("(min-width: 1541px)").matches
+      : true
+  );
 
   useEffect(() => {
-    const elements = SECTIONS.map((s) => document.getElementById(s.id)).filter(
-      Boolean
-    );
-    if (!elements.length) return;
-
-    const handleScroll = () => {
-      const marker = window.scrollY + window.innerHeight * 0.38;
-      let current = SECTIONS[0].id;
-
-      for (const el of elements) {
-        if (el.offsetTop <= marker) {
-          current = el.id;
-        }
-      }
-
-      const nearBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 40;
-      if (nearBottom) {
-        current = SECTIONS[SECTIONS.length - 1].id;
-      }
-
-      setActiveId(current);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const mq = window.matchMedia("(min-width: 1541px)");
+    const onChange = (e) => setVisible(e.matches);
+    setVisible(mq.matches);
+    if (mq.addEventListener) {
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
   }, []);
+
+  const activeId = useActiveSection({
+    sections: SECTIONS,
+    offsetRatio: 0.38,
+    enabled: visible,
+  });
+
+  if (!visible) return null;
 
   return (
     <Rail aria-label="Section index">

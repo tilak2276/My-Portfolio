@@ -3,13 +3,10 @@ import styled from "styled-components";
 import { motion } from "framer-motion";
 import { ArrowForwardRounded } from "@mui/icons-material";
 import { EASE_OUT } from "../../utils/motion";
-
-const formatCategory = (cat = "") => {
-  if (!cat) return "";
-  return cat.charAt(0).toUpperCase() + cat.slice(1);
-};
+import { formatCategory } from "../../utils/format";
 
 const Card = styled(motion.article)`
+  position: relative;
   background: ${({ theme }) => theme.card};
   border: 1px solid ${({ theme }) => theme.border};
   border-radius: 16px;
@@ -171,7 +168,26 @@ const FooterLinks = styled.div`
   gap: 8px 12px;
 `;
 
+const CardTrigger = styled.button`
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+`;
+
 const ExtLink = styled.a`
+  position: relative;
+  z-index: 1;
   color: ${({ theme }) => theme.text_secondary};
   text-decoration: none;
   font-family: var(--font-mono);
@@ -206,15 +222,6 @@ const ProjectCard = ({ project, onSelect }) => {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.28, ease: EASE_OUT }}
-      onClick={() => onSelect(project)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onSelect(project);
-        }
-      }}
     >
       <MediaWrap>
         {!project.image || imgError ? (
@@ -238,7 +245,11 @@ const ProjectCard = ({ project, onSelect }) => {
           <span>{project.date}</span>
         </MetaRow>
 
-        <Title>{project.title}</Title>
+        <Title>
+          <CardTrigger type="button" onClick={() => onSelect(project)}>
+            {project.title}
+          </CardTrigger>
+        </Title>
         <Description>{project.description}</Description>
 
         {flowTags.length > 0 && (

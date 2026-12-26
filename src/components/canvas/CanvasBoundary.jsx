@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import styled from "styled-components";
 
-const FallbackWrap = styled.div`
+export const FallbackWrap = styled.div`
   width: 100%;
   height: 100%;
   min-height: 200px;
@@ -20,12 +20,22 @@ const FallbackWrap = styled.div`
   border-radius: 12px;
 `;
 
-const FallbackTitle = styled.span`
+export const FallbackTitle = styled.span`
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 500;
   color: ${({ theme }) => theme.text_secondary};
 `;
+
+export const CanvasOverlayFallback = ({ title, message }) => (
+  <FallbackWrap
+    role="status"
+    style={{ position: "absolute", inset: 0, minHeight: 0 }}
+  >
+    <FallbackTitle>{title}</FallbackTitle>
+    <span>{message}</span>
+  </FallbackWrap>
+);
 
 class CanvasBoundary extends Component {
   constructor(props) {
