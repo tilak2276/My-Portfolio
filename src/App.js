@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import styled, { ThemeProvider } from "styled-components";
 import { BrowserRouter } from "react-router-dom";
 import { darkTheme, lightTheme } from "./utils/Themes";
@@ -7,12 +7,15 @@ import Hero from "./components/sections/Hero";
 import Skills from "./components/sections/Skills";
 import Experience from "./components/sections/Experience";
 import Education from "./components/sections/Education";
-import StarsCanvas from "./components/canvas/Stars";
 import Projects from "./components/sections/Projects";
 import Playground from "./components/sections/Playground";
 import Contact from "./components/sections/Contact";
 import Footer from "./components/sections/Footer";
 import FloatingIndex from "./components/FloatingIndex";
+import ScrollProgress from "./components/ScrollProgress";
+import ScrollSatellite from "./components/ScrollSatellite";
+import Particles from "./components/canvas/Particles";
+import CommandPalette from "./components/CommandPalette";
 
 const Body = styled.div`
   background-color: ${({ theme }) => theme.bg};
@@ -21,20 +24,8 @@ const Body = styled.div`
   min-height: 100vh;
   overflow-x: clip;
   position: relative;
-  transition: background-color 0.25s ease, color 0.25s ease;
-`;
-
-const AmbientGlow = styled.div`
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: ${({ theme }) =>
-    theme.mode === "dark"
-      ? `radial-gradient(circle at 18% 12%, rgba(155, 122, 242, 0.1), transparent 36%),
-         radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.06), transparent 34%)`
-      : `radial-gradient(circle at 18% 12%, rgba(99, 56, 204, 0.06), transparent 38%),
-         radial-gradient(circle at 84% 25%, rgba(2, 132, 199, 0.04), transparent 34%)`};
+  transition: background-color 200ms var(--ease-out),
+    color 200ms var(--ease-out);
 `;
 
 const Main = styled.main`
@@ -64,18 +55,51 @@ function App() {
     );
   }, [isDark]);
 
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  const handleToggleTheme = useCallback(() => {
+    setIsDark((prev) => !prev);
+  }, []);
+
+  const handleOpenPalette = useCallback(() => {
+    setPaletteOpen(true);
+  }, []);
+
+  const handleClosePalette = useCallback(() => {
+    setPaletteOpen(false);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   return (
     <ThemeProvider theme={isDark ? darkTheme : lightTheme}>
       <BrowserRouter>
         <Body>
-          <AmbientGlow />
-          <StarsCanvas />
+          <Particles />
           <Navbar
             isDark={isDark}
-            onToggleTheme={() => setIsDark((prev) => !prev)}
+            onToggleTheme={handleToggleTheme}
+            onOpenPalette={handleOpenPalette}
           />
+          <ScrollProgress />
           <FloatingIndex />
-          <Main>
+          <ScrollSatellite />
+          <CommandPalette
+            open={paletteOpen}
+            onClose={handleClosePalette}
+            isDark={isDark}
+            onToggleTheme={handleToggleTheme}
+          />
+          <Main id="main-content" tabIndex={-1}>
             <Hero />
             <Skills />
             <Experience />

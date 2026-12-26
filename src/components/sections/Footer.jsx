@@ -15,21 +15,21 @@ const FooterContainer = styled.footer`
   width: 100%;
   border-top: 1px solid ${({ theme }) => theme.border};
   background: ${({ theme }) => theme.bg};
-  padding: 40px 24px 36px;
+  padding: 40px 24px 32px;
   display: flex;
   justify-content: center;
 
   @media (max-width: 480px) {
-    padding: 32px 16px 28px;
+    padding: 32px 16px 24px;
   }
 `;
 
 const FooterWrapper = styled.div`
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 `;
 
 const TopRow = styled.div`
@@ -37,26 +37,26 @@ const TopRow = styled.div`
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 16px;
 
   @media (max-width: 600px) {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
+    gap: 12px;
   }
 `;
 
 const Logo = styled.div`
   font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 500;
+  font-size: 20px;
+  font-weight: 400;
   color: ${({ theme }) => theme.text_primary};
 `;
 
 const Nav = styled.nav`
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 16px 24px;
 
   @media (max-width: 600px) {
     gap: 12px 16px;
@@ -64,14 +64,14 @@ const Nav = styled.nav`
 `;
 
 const NavLink = styled.a`
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
   color: ${({ theme }) => theme.text_secondary};
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 160ms var(--ease-out);
 
   &:hover {
-    color: ${({ theme }) => theme.primary};
+    color: ${({ theme }) => theme.text_primary};
   }
 `;
 
@@ -81,7 +81,7 @@ const BottomRow = styled.div`
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  padding-top: 18px;
+  padding-top: 20px;
   border-top: 1px solid ${({ theme }) => theme.border};
 
   @media (max-width: 600px) {
@@ -102,32 +102,18 @@ const SocialMediaIcon = styled.a`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s ease;
+  transition: color 160ms var(--ease-out);
 
   &:hover {
-    color: ${({ theme }) => theme.primary};
+    color: ${({ theme }) => theme.text_primary};
   }
 `;
 
 const Copyright = styled.p`
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: ${({ theme }) => theme.text_muted};
-`;
-
-const Attribution = styled.p`
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: ${({ theme }) => theme.text_muted};
-  line-height: 1.5;
-
-  a {
-    color: ${({ theme }) => theme.primary};
-    text-decoration: none;
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 `;
 
 const Footer = () => {
@@ -149,7 +135,7 @@ const Footer = () => {
 
         <BottomRow>
           <Copyright>
-            &copy; {new Date().getFullYear()} {Bio.name}. All rights reserved.
+            &copy; {new Date().getFullYear()} {Bio.name}
           </Copyright>
 
           <SocialMediaIcons>
@@ -159,7 +145,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               aria-label="GitHub"
             >
-              <GitHub style={{ fontSize: 19 }} />
+              <GitHub style={{ fontSize: 18 }} />
             </SocialMediaIcon>
             <SocialMediaIcon
               href={Bio.linkedin}
@@ -167,7 +153,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               aria-label="LinkedIn"
             >
-              <LinkedIn style={{ fontSize: 19 }} />
+              <LinkedIn style={{ fontSize: 18 }} />
             </SocialMediaIcon>
             <SocialMediaIcon
               href={Bio.twitter}
@@ -175,7 +161,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               aria-label="Twitter"
             >
-              <Twitter style={{ fontSize: 19 }} />
+              <Twitter style={{ fontSize: 18 }} />
             </SocialMediaIcon>
             <SocialMediaIcon
               href={Bio.insta}
@@ -183,7 +169,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               aria-label="Instagram"
             >
-              <Instagram style={{ fontSize: 19 }} />
+              <Instagram style={{ fontSize: 18 }} />
             </SocialMediaIcon>
             <SocialMediaIcon
               href={Bio.facebook}
@@ -191,38 +177,10 @@ const Footer = () => {
               rel="noopener noreferrer"
               aria-label="Facebook"
             >
-              <FacebookRounded style={{ fontSize: 19 }} />
+              <FacebookRounded style={{ fontSize: 18 }} />
             </SocialMediaIcon>
           </SocialMediaIcons>
         </BottomRow>
-
-        <Attribution>
-          3D planet based on{" "}
-          <a
-            href="https://sketchfab.com/3d-models/stylized-planet-789725db86f547fc9163b00f302c3e70"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Stylized planet
-          </a>{" "}
-          by{" "}
-          <a
-            href="https://sketchfab.com/cmzw"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            cmzw
-          </a>{" "}
-          licensed under{" "}
-          <a
-            href="http://creativecommons.org/licenses/by/4.0/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            CC-BY-4.0
-          </a>
-          .
-        </Attribution>
       </FooterWrapper>
     </FooterContainer>
   );

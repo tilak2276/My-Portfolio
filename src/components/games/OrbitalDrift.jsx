@@ -1,48 +1,22 @@
-import React, { Component, useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import styled, { useTheme } from "styled-components";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { PlayArrowRounded, RefreshRounded } from "@mui/icons-material";
+import {
+  ArrowBackRounded,
+  ArrowForwardRounded,
+  PlayArrowRounded,
+  RefreshRounded,
+} from "@mui/icons-material";
+import CanvasBoundary from "../canvas/CanvasBoundary";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const STORAGE_KEY = "portfolio-orbital-best";
 const ORBIT_RADIUS = 2.05;
 const SPAWN_RADIUS = 5.4;
-const HIT_THRESHOLD = 0.24; // angle radians
+const HIT_THRESHOLD = 0.24;
 const CATCH_MIN = ORBIT_RADIUS - 0.36;
 const CATCH_MAX = ORBIT_RADIUS + 0.36;
-
-class GameErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return (
-        <FallbackBox>
-          WebGL is unavailable in this browser. Try the Stack Circuit puzzle tab!
-        </FallbackBox>
-      );
-    }
-    return this.props.children;
-  }
-}
-
-const FallbackBox = styled.div`
-  height: 360px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: ${({ theme }) => theme.text_secondary};
-  padding: 20px;
-  text-align: center;
-`;
+const MAX_ITEMS = 14;
 
 const Wrap = styled.div`
   display: flex;
@@ -61,14 +35,18 @@ const TopBar = styled.div`
 const StatGroup = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 `;
 
 const StatChip = styled.div`
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
   border: 1px solid
     ${({ theme, $accent }) => ($accent ? theme.primaryBorder : theme.border)};
   background: ${({ theme, $accent }) =>
@@ -79,20 +57,15 @@ const StatChip = styled.div`
   strong {
     color: ${({ theme, $accent }) =>
       $accent ? theme.primary : theme.text_primary};
-    margin-left: 6px;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 11px;
-    padding: 5px 9px;
+    font-weight: 500;
+    margin-left: 8px;
   }
 `;
 
 const ShieldDots = styled.span`
   display: inline-flex;
-  gap: 5px;
+  gap: 4px;
   margin-left: 8px;
-  vertical-align: middle;
 `;
 
 const ShieldDot = styled.span`
@@ -101,17 +74,19 @@ const ShieldDot = styled.span`
   border-radius: 50%;
   background: ${({ $alive, theme }) =>
     $alive ? theme.primary : theme.border_strong};
-  transition: background-color 0.2s ease;
+  transition: background-color 160ms var(--ease-out);
 `;
 
 const ActionBtn = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 500;
-  padding: 8px 16px;
+  padding: 0 16px;
   border-radius: 8px;
   border: 1px solid
     ${({ theme, $primary }) =>
@@ -119,27 +94,28 @@ const ActionBtn = styled.button`
   background: ${({ theme, $primary }) =>
     $primary ? theme.primary : theme.bg};
   color: ${({ theme, $primary }) =>
-    $primary ? theme.button_text : theme.text_primary};
+    $primary ? (theme.mode === "dark" ? "#141413" : "#FFFFFF") : theme.text_primary};
   cursor: pointer;
-  transition: opacity 0.15s ease, transform 0.15s ease;
+  transition: opacity 160ms var(--ease-out), border-color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
 
   &:hover {
     opacity: 0.92;
-    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 `;
 
 const Viewport = styled.div`
   position: relative;
   width: 100%;
-  height: clamp(290px, 60vw, 390px);
-  border-radius: 14px;
+  height: clamp(288px, 56vw, 400px);
+  border-radius: 12px;
   border: 1px solid ${({ theme }) => theme.border_strong};
   overflow: hidden;
-  background: ${({ theme }) =>
-    theme.mode === "dark"
-      ? "radial-gradient(circle at 50% 50%, rgba(155, 122, 242, 0.16) 0%, #141413 70%)"
-      : "radial-gradient(circle at 50% 50%, rgba(99, 56, 204, 0.11) 0%, #F2EFE8 72%)"};
+  background: ${({ theme }) => theme.bgLight};
   touch-action: none;
   cursor: ${({ $playing }) => ($playing ? "crosshair" : "default")};
 `;
@@ -156,40 +132,69 @@ const Overlay = styled.div`
   text-align: center;
   background: ${({ theme }) =>
     theme.mode === "dark"
-      ? "rgba(20, 20, 19, 0.62)"
-      : "rgba(251, 249, 245, 0.7)"};
+      ? "rgba(17, 16, 14, 0.76)"
+      : "rgba(246, 242, 234, 0.82)"};
   backdrop-filter: blur(4px);
 
   @media (max-width: 480px) {
     padding: 16px;
-    gap: 10px;
+    gap: 8px;
   }
 `;
 
 const OverlayMeta = styled.span`
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: ${({ theme }) => theme.primary};
 `;
 
 const OverlayTitle = styled.h4`
   font-family: var(--font-display);
-  font-size: clamp(24px, 6vw, 30px);
-  font-weight: 500;
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 400;
+  line-height: 1.1;
   color: ${({ theme }) => theme.text_primary};
 `;
 
 const OverlayDesc = styled.p`
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
   color: ${({ theme }) => theme.text_secondary};
-  max-width: 390px;
+  max-width: 400px;
+`;
 
-  @media (max-width: 480px) {
-    font-size: 11.5px;
+const TouchControls = styled.div`
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (pointer: coarse), (max-width: 720px) {
+    display: grid;
+  }
+`;
+
+const SteerBtn = styled.button`
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid ${({ theme }) => theme.border_strong};
+  background: ${({ theme }) => theme.bg};
+  color: ${({ theme }) => theme.text_primary};
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+
+  &:active {
+    background: ${({ theme }) => theme.primarySoft};
+    border-color: ${({ theme }) => theme.primaryBorder};
+    color: ${({ theme }) => theme.primary};
   }
 `;
 
@@ -198,10 +203,31 @@ const FooterCaption = styled.div`
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
+`;
+
+const LegendGroup = styled.div`
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+`;
+
+const LegendItem = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+`;
+
+const LegendSwatch = styled.span`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  flex-shrink: 0;
 `;
 
 const angleDiff = (a, b) => {
@@ -210,12 +236,13 @@ const angleDiff = (a, b) => {
   return Math.abs(d);
 };
 
-const MAX_ITEMS = 14;
-
 const OrbitalScene = ({
   playing,
   primaryColor,
+  positiveColor,
+  negativeColor,
   isDark,
+  reducedMotion,
   keysRef,
   pointerAngleRef,
   runId,
@@ -226,6 +253,7 @@ const OrbitalScene = ({
   const ringRef = useRef();
   const shipRef = useRef();
   const meshRefs = useRef([]);
+  const lastKindsRef = useRef(Array(MAX_ITEMS).fill(null));
 
   const stateRef = useRef({
     angle: Math.PI / 2,
@@ -251,22 +279,24 @@ const OrbitalScene = ({
         speed: 1.6,
       })),
     };
+    lastKindsRef.current.fill(null);
   }, [runId]);
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const s = stateRef.current;
 
-    if (planetRef.current) {
-      planetRef.current.rotation.y += delta * 0.35;
-      planetRef.current.rotation.x += delta * 0.08;
-    }
-    if (ringRef.current) {
-      ringRef.current.rotation.z -= delta * 0.12;
+    if (!reducedMotion || playing) {
+      if (planetRef.current) {
+        planetRef.current.rotation.y += delta * 0.32;
+        planetRef.current.rotation.x += delta * 0.06;
+      }
+      if (ringRef.current) {
+        ringRef.current.rotation.z -= delta * 0.1;
+      }
     }
 
     if (playing) {
-      // Smooth keyboard or pointer steering
       const turnSpeed = 3.6;
       if (keysRef.current.left) {
         s.angle += turnSpeed * delta;
@@ -281,7 +311,6 @@ const OrbitalScene = ({
         s.angle += diff * Math.min(delta * 10, 1);
       }
 
-      // Spawn incoming signals (cyan) and asteroids (coral/red)
       s.spawnTimer -= delta;
       if (s.spawnTimer <= 0) {
         const slot = s.items.find((it) => !it.active);
@@ -294,8 +323,7 @@ const OrbitalScene = ({
           slot.radius = SPAWN_RADIUS;
           slot.speed = (isAsteroid ? 1.55 : 1.35) + difficulty * 1.15;
         }
-        const minGap = Math.max(0.42, 0.92 - s.score * 0.0022);
-        s.spawnTimer = minGap;
+        s.spawnTimer = Math.max(0.42, 0.92 - s.score * 0.0022);
       }
 
       let dirty = false;
@@ -307,7 +335,6 @@ const OrbitalScene = ({
 
         it.radius -= it.speed * delta;
 
-        // Collision check near the player's orbit ring
         if (
           it.radius <= CATCH_MAX &&
           it.radius >= CATCH_MIN &&
@@ -326,7 +353,6 @@ const OrbitalScene = ({
             }
           }
         } else if (it.radius < 0.85) {
-          // Missed item reaches the planet core
           it.active = false;
           if (it.kind === "signal") {
             s.combo = 1;
@@ -341,12 +367,10 @@ const OrbitalScene = ({
       if (ended) {
         onGameOver(s.score);
       }
-    } else {
-      // Gentle idle showcase rotation
-      s.angle += delta * 0.45;
+    } else if (!reducedMotion) {
+      s.angle += delta * 0.38;
     }
 
-    // Position the player probe
     if (shipRef.current) {
       shipRef.current.position.set(
         Math.cos(s.angle) * ORBIT_RADIUS,
@@ -356,7 +380,6 @@ const OrbitalScene = ({
       shipRef.current.rotation.z = s.angle;
     }
 
-    // Sync pooled item meshes
     for (let i = 0; i < MAX_ITEMS; i += 1) {
       const mesh = meshRefs.current[i];
       if (!mesh) continue;
@@ -373,26 +396,32 @@ const OrbitalScene = ({
       );
       mesh.rotation.x += delta * (it.kind === "asteroid" ? 2.4 : 1.4);
       mesh.rotation.y += delta * 1.8;
-      mesh.material.color.set(it.kind === "signal" ? "#38bdf8" : "#f97316");
-      mesh.material.emissive.set(it.kind === "signal" ? "#38bdf8" : "#ef4444");
-      mesh.scale.setScalar(it.kind === "asteroid" ? 1.15 : 0.9);
+
+      if (lastKindsRef.current[i] !== it.kind) {
+        const nextColor = it.kind === "signal" ? positiveColor : negativeColor;
+        mesh.material.color.set(nextColor);
+        mesh.material.emissive.set(nextColor);
+        mesh.scale.setScalar(it.kind === "asteroid" ? 1.15 : 0.9);
+        lastKindsRef.current[i] = it.kind;
+      }
     }
   });
 
+  const trackColor = isDark ? "#F4F1EA" : "#181715";
+
   return (
     <group>
-      <ambientLight intensity={isDark ? 0.6 : 0.85} />
-      <directionalLight position={[4, 5, 6]} intensity={1.3} />
-      <pointLight position={[0, 0, 2]} intensity={1.1} color={primaryColor} />
+      <ambientLight intensity={isDark ? 0.65 : 0.85} />
+      <directionalLight position={[4, 5, 6]} intensity={1.25} />
+      <pointLight position={[0, 0, 2]} intensity={0.9} color={primaryColor} />
 
-      {/* Central Stylized Planet Core */}
       <group ref={planetRef}>
         <mesh>
           <icosahedronGeometry args={[0.72, 1]} />
           <meshStandardMaterial
-            color={isDark ? "#231e36" : "#ded7f2"}
-            roughness={0.55}
-            metalness={0.25}
+            color={isDark ? "#22221F" : "#ECE7DE"}
+            roughness={0.62}
+            metalness={0.18}
           />
         </mesh>
         <mesh>
@@ -401,50 +430,48 @@ const OrbitalScene = ({
             color={primaryColor}
             wireframe
             transparent
-            opacity={isDark ? 0.48 : 0.38}
+            opacity={isDark ? 0.45 : 0.36}
           />
         </mesh>
       </group>
 
-      {/* Outer decorative orbital halo */}
       <mesh ref={ringRef} rotation={[Math.PI / 2.6, 0.25, 0]}>
-        <torusGeometry args={[1.18, 0.015, 8, 64]} />
+        <torusGeometry args={[1.18, 0.014, 8, 64]} />
         <meshBasicMaterial
           color={primaryColor}
           transparent
-          opacity={isDark ? 0.45 : 0.35}
+          opacity={isDark ? 0.42 : 0.34}
         />
       </mesh>
 
-      {/* Player's active orbit track */}
       <mesh>
         <torusGeometry args={[ORBIT_RADIUS, 0.012, 10, 96]} />
         <meshBasicMaterial
-          color={isDark ? "#f4f1ea" : "#181715"}
+          color={trackColor}
           transparent
-          opacity={isDark ? 0.22 : 0.16}
+          opacity={isDark ? 0.18 : 0.14}
         />
       </mesh>
 
-      {/* Player Orbit Probe */}
       <group ref={shipRef}>
-        <mesh rotation={[0, 0, 0]}>
+        <mesh>
           <octahedronGeometry args={[0.17, 0]} />
           <meshStandardMaterial
             color={primaryColor}
-            emissive={primaryColor}
-            emissiveIntensity={isDark ? 1.1 : 0.55}
-            roughness={0.2}
-            metalness={0.4}
+            roughness={0.28}
+            metalness={0.45}
           />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.25, 0.016, 8, 24]} />
-          <meshBasicMaterial color="#38bdf8" transparent opacity={0.75} />
+          <torusGeometry args={[0.25, 0.014, 8, 24]} />
+          <meshBasicMaterial
+            color={trackColor}
+            transparent
+            opacity={0.5}
+          />
         </mesh>
       </group>
 
-      {/* Pooled incoming signals & asteroids */}
       {Array.from({ length: MAX_ITEMS }, (_, i) => (
         <mesh
           key={`orb-item-${i}`}
@@ -455,10 +482,10 @@ const OrbitalScene = ({
         >
           <octahedronGeometry args={[0.15, 0]} />
           <meshStandardMaterial
-            color="#38bdf8"
-            emissive="#38bdf8"
-            emissiveIntensity={0.85}
-            roughness={0.3}
+            color={positiveColor}
+            emissive={positiveColor}
+            emissiveIntensity={0.28}
+            roughness={0.35}
           />
         </mesh>
       ))}
@@ -468,12 +495,14 @@ const OrbitalScene = ({
 
 const OrbitalDrift = () => {
   const theme = useTheme();
+  const reducedMotion = usePrefersReducedMotion();
   const viewportRef = useRef(null);
   const keysRef = useRef({ left: false, right: false });
   const pointerAngleRef = useRef(null);
 
-  const [phase, setPhase] = useState("idle"); // idle | playing | over
+  const [phase, setPhase] = useState("idle");
   const [runId, setRunId] = useState(0);
+  const [contextLost, setContextLost] = useState(false);
   const [stats, setStats] = useState({ score: 0, combo: 1, lives: 3 });
   const [best, setBest] = useState(() => {
     try {
@@ -483,12 +512,13 @@ const OrbitalDrift = () => {
     }
   });
 
-  const startGame = () => {
+  const startGame = useCallback(() => {
     pointerAngleRef.current = null;
+    keysRef.current = { left: false, right: false };
     setStats({ score: 0, combo: 1, lives: 3 });
     setRunId((n) => n + 1);
     setPhase("playing");
-  };
+  }, []);
 
   const handleStatsChange = useCallback((next) => {
     setStats(next);
@@ -509,9 +539,22 @@ const OrbitalDrift = () => {
     });
   }, []);
 
+  const handleCreated = useCallback(({ gl }) => {
+    const dom = gl.domElement;
+    const onLost = (event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => {
+      setContextLost(false);
+    };
+    dom.addEventListener("webglcontextlost", onLost, false);
+    dom.addEventListener("webglcontextrestored", onRestored, false);
+  }, []);
+
   useEffect(() => {
     const down = (e) => {
-      if (phase !== "playing") return;
+      if (phase !== "playing" || !e.key) return;
       const k = e.key.toLowerCase();
       if (k === "arrowleft" || k === "a") {
         e.preventDefault();
@@ -522,27 +565,40 @@ const OrbitalDrift = () => {
       }
     };
     const up = (e) => {
+      if (!e.key) return;
       const k = e.key.toLowerCase();
       if (k === "arrowleft" || k === "a") keysRef.current.left = false;
       if (k === "arrowright" || k === "d") keysRef.current.right = false;
     };
+    const clearKeys = () => {
+      keysRef.current.left = false;
+      keysRef.current.right = false;
+    };
+
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
+    window.addEventListener("blur", clearKeys);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clearKeys);
     };
   }, [phase]);
 
-  const updatePointerAngle = (clientX, clientY) => {
-    if (phase !== "playing" || !viewportRef.current) return;
-    const rect = viewportRef.current.getBoundingClientRect();
-    const dx = clientX - (rect.left + rect.width / 2);
-    const dy = -(clientY - (rect.top + rect.height / 2));
-    if (Math.hypot(dx, dy) > 12) {
-      pointerAngleRef.current = Math.atan2(dy, dx);
-    }
-  };
+  const updatePointerAngle = useCallback(
+    (clientX, clientY) => {
+      if (phase !== "playing" || !viewportRef.current) return;
+      const rect = viewportRef.current.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = -(clientY - (rect.top + rect.height / 2));
+      if (Math.hypot(dx, dy) > 12) {
+        pointerAngleRef.current = Math.atan2(dy, dx);
+      }
+    },
+    [phase]
+  );
+
+  const frameloop = phase === "playing" || !reducedMotion ? "always" : "demand";
 
   return (
     <Wrap>
@@ -556,7 +612,7 @@ const OrbitalDrift = () => {
           </StatChip>
           <StatChip>
             Shield
-            <ShieldDots>
+            <ShieldDots aria-label={`${stats.lives} of 3 shields remaining`}>
               {[0, 1, 2].map((i) => (
                 <ShieldDot key={i} $alive={i < stats.lives} />
               ))}
@@ -574,15 +630,15 @@ const OrbitalDrift = () => {
         >
           {phase === "playing" ? (
             <>
-              <RefreshRounded style={{ fontSize: 15 }} /> Restart
+              <RefreshRounded style={{ fontSize: 16 }} /> Restart
             </>
           ) : phase === "over" ? (
             <>
-              <RefreshRounded style={{ fontSize: 15 }} /> Launch Again
+              <RefreshRounded style={{ fontSize: 16 }} /> Launch again
             </>
           ) : (
             <>
-              <PlayArrowRounded style={{ fontSize: 16 }} /> Launch Orbit
+              <PlayArrowRounded style={{ fontSize: 16 }} /> Launch orbit
             </>
           )}
         </ActionBtn>
@@ -596,48 +652,117 @@ const OrbitalDrift = () => {
           const t = e.touches[0];
           if (t) updatePointerAngle(t.clientX, t.clientY);
         }}
+        aria-label="Orbital drift 3D game viewport"
       >
-        <GameErrorBoundary>
-          <Canvas
-            dpr={[1, 2]}
-            camera={{ position: [0, 0, 7.2], fov: 44 }}
-            gl={{ antialias: true, alpha: true }}
-          >
-            <OrbitalScene
-              playing={phase === "playing"}
-              primaryColor={theme.primary}
-              isDark={theme.mode === "dark"}
-              keysRef={keysRef}
-              pointerAngleRef={pointerAngleRef}
-              runId={runId}
-              onStatsChange={handleStatsChange}
-              onGameOver={handleGameOver}
-            />
-          </Canvas>
-        </GameErrorBoundary>
+        <CanvasBoundary
+          title="WebGL is unavailable"
+          message="Try the Stack circuit tab to play the architecture puzzle"
+        >
+          {contextLost ? (
+            <Overlay>
+              <OverlayMeta>WebGL paused</OverlayMeta>
+              <OverlayTitle>Graphics context lost</OverlayTitle>
+              <OverlayDesc>
+                Reload the page or switch to the Stack circuit tab
+              </OverlayDesc>
+            </Overlay>
+          ) : (
+            <Canvas
+              frameloop={frameloop}
+              dpr={[1, 2]}
+              camera={{ position: [0, 0, 7.2], fov: 44 }}
+              gl={{ antialias: true, alpha: true }}
+              onCreated={handleCreated}
+            >
+              <OrbitalScene
+                playing={phase === "playing"}
+                primaryColor={theme.primary}
+                positiveColor={theme.positive}
+                negativeColor={theme.negative}
+                isDark={theme.mode === "dark"}
+                reducedMotion={reducedMotion}
+                keysRef={keysRef}
+                pointerAngleRef={pointerAngleRef}
+                runId={runId}
+                onStatsChange={handleStatsChange}
+                onGameOver={handleGameOver}
+              />
+            </Canvas>
+          )}
+        </CanvasBoundary>
 
-        {phase !== "playing" && (
+        {phase !== "playing" && !contextLost && (
           <Overlay>
-            <OverlayMeta>3D Orbit Simulation</OverlayMeta>
+            <OverlayMeta>3D orbit simulation</OverlayMeta>
             <OverlayTitle>
-              {phase === "idle" ? "Orbital Drift" : "Shield Depleted"}
+              {phase === "idle" ? "Orbital drift" : "Shield depleted"}
             </OverlayTitle>
             <OverlayDesc>
               {phase === "idle"
-                ? "Intercept incoming cyan signal nodes to build your multiplier. Dodge orange asteroid shards."
-                : `Final score: ${stats.score} · Personal best: ${best}`}
+                ? "Intercept incoming green signal nodes to build your multiplier and dodge red asteroid shards."
+                : `Final score ${stats.score} · Personal best ${best}`}
             </OverlayDesc>
             <ActionBtn type="button" $primary onClick={startGame}>
               <PlayArrowRounded style={{ fontSize: 16 }} />
-              {phase === "idle" ? "Start Mission" : "Play Again"}
+              {phase === "idle" ? "Start orbit" : "Play again"}
             </ActionBtn>
           </Overlay>
         )}
       </Viewport>
 
+      {phase === "playing" && (
+        <TouchControls aria-label="Touch steering controls">
+          <SteerBtn
+            type="button"
+            onPointerDown={() => {
+              keysRef.current.left = true;
+            }}
+            onPointerUp={() => {
+              keysRef.current.left = false;
+            }}
+            onPointerLeave={() => {
+              keysRef.current.left = false;
+            }}
+            onPointerCancel={() => {
+              keysRef.current.left = false;
+            }}
+          >
+            <ArrowBackRounded style={{ fontSize: 18 }} />
+            Counter-clockwise
+          </SteerBtn>
+          <SteerBtn
+            type="button"
+            onPointerDown={() => {
+              keysRef.current.right = true;
+            }}
+            onPointerUp={() => {
+              keysRef.current.right = false;
+            }}
+            onPointerLeave={() => {
+              keysRef.current.right = false;
+            }}
+            onPointerCancel={() => {
+              keysRef.current.right = false;
+            }}
+          >
+            Clockwise
+            <ArrowForwardRounded style={{ fontSize: 18 }} />
+          </SteerBtn>
+        </TouchControls>
+      )}
+
       <FooterCaption>
-        <span>Move mouse, drag on touch, or press ← / → (A / D) to steer</span>
-        <span>Cyan = Signal (+10×combo) · Orange = Asteroid (-1 shield)</span>
+        <span>Move pointer, drag on touch, or press ← / → (A / D) to steer</span>
+        <LegendGroup>
+          <LegendItem>
+            <LegendSwatch $color={theme.positive} aria-hidden="true" />
+            <span>Signal (+10 × combo)</span>
+          </LegendItem>
+          <LegendItem>
+            <LegendSwatch $color={theme.negative} aria-hidden="true" />
+            <span>Asteroid (−1 shield)</span>
+          </LegendItem>
+        </LegendGroup>
       </FooterCaption>
     </Wrap>
   );

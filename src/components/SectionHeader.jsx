@@ -1,12 +1,14 @@
 import React from "react";
 import styled from "styled-components";
+import { motion } from "framer-motion";
+import { EASE_OUT } from "../utils/motion";
 
-const HeaderWrap = styled.div`
+const HeaderWrap = styled(motion.div)`
   width: 100%;
   margin-bottom: 40px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 
   @media (max-width: 600px) {
     margin-bottom: 28px;
@@ -20,43 +22,62 @@ const MetaRow = styled.div`
   gap: 12px;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.text_muted};
+`;
+
+const IndexNum = styled.span`
   color: ${({ theme }) => theme.primary};
 `;
 
-const Rule = styled.span`
+const Rule = styled(motion.span)`
   flex: 1;
-  max-width: 80px;
+  max-width: 64px;
   height: 1px;
+  transform-origin: 0% 50%;
   background: ${({ theme }) => theme.border_strong};
 `;
 
 const Heading = styled.h2`
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(30px, 4.4vw, 46px);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-weight: 400;
+  font-size: clamp(32px, 4.4vw, 48px);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
   color: ${({ theme }) => theme.text_primary};
 `;
 
 const Subtitle = styled.p`
-  font-size: 15.5px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.6;
   color: ${({ theme }) => theme.text_secondary};
-  max-width: 640px;
+  max-width: 600px;
 
   @media (max-width: 600px) {
-    font-size: 14.5px;
+    font-size: 14px;
   }
 `;
 
-const SectionHeader = ({ label, title, subtitle }) => (
-  <HeaderWrap>
+const SectionHeader = ({ index, label, title, subtitle }) => (
+  <HeaderWrap
+    initial={{ opacity: 0, y: 12 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, amount: 0.35 }}
+    transition={{ duration: 0.42, ease: EASE_OUT }}
+  >
     <MetaRow>
+      {index && <IndexNum>{index}</IndexNum>}
+      {index && <span aria-hidden="true">/</span>}
       <span>{label}</span>
-      <Rule />
+      <Rule
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ duration: 0.5, delay: 0.08, ease: EASE_OUT }}
+      />
     </MetaRow>
     <Heading>{title}</Heading>
     {subtitle && <Subtitle>{subtitle}</Subtitle>}

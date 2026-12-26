@@ -4,6 +4,10 @@
     Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-medium: 200ms;
+  --duration-enter: 400ms;
 }
 
 * {
@@ -18,7 +22,7 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-padding-top: 84px;
+  scroll-padding-top: 80px;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
@@ -27,7 +31,7 @@ body {
 @media (max-width: 600px) {
   html,
   body {
-    scroll-padding-top: 72px;
+    scroll-padding-top: 64px;
   }
 }
 
@@ -37,8 +41,28 @@ canvas {
   max-width: 100%;
 }
 
+button,
+a,
+input,
+textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #9b7af2;
+  outline-offset: 2px;
+}
+
+html[data-theme="light"] :focus-visible {
+  outline-color: #6338cc;
+}
+
 ::selection {
   background: rgba(155, 122, 242, 0.28);
+}
+
+html[data-theme="light"] ::selection {
+  background: rgba(99, 56, 204, 0.18);
 }
 
 ::-webkit-scrollbar {
@@ -57,4 +81,13 @@ canvas {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(130, 126, 118, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

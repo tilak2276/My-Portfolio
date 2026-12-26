@@ -1,21 +1,22 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styled from "styled-components";
 import { AnimatePresence, motion } from "framer-motion";
-import { CloseRounded } from "@mui/icons-material";
+import { ArrowForwardRounded, CloseRounded } from "@mui/icons-material";
 import { projects } from "../../data/constants";
 import ProjectCard from "../cards/ProjectCard";
 import SectionHeader from "../SectionHeader";
+import { EASE_OUT } from "../../utils/motion";
 
 const Section = styled.section`
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 96px 24px 20px;
+  padding: 96px 24px 16px;
   display: flex;
   justify-content: center;
 
   @media (max-width: 768px) {
-    padding: 72px 20px 16px;
+    padding: 64px 20px 16px;
   }
 
   @media (max-width: 480px) {
@@ -25,50 +26,266 @@ const Section = styled.section`
 
 const Inner = styled.div`
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
 `;
 
 const FilterBar = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 32px;
+  margin-bottom: 36px;
 
   @media (max-width: 480px) {
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
 `;
 
 const FilterButton = styled.button`
-  font-family: var(--font-mono);
-  font-size: 12px;
-  padding: 8px 14px;
-  border-radius: 999px;
+  position: relative;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: ${({ $active }) => ($active ? 500 : 400)};
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
   border: 1px solid
-    ${({ theme, $active }) => ($active ? theme.primary : theme.border)};
-  background: ${({ theme, $active }) =>
-    $active ? theme.primarySoft : theme.card};
+    ${({ theme, $active }) => ($active ? theme.primaryBorder : theme.border)};
+  background: ${({ theme }) => theme.card};
   color: ${({ theme, $active }) =>
     $active ? theme.primary : theme.text_secondary};
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease,
-    background-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+
+  > span {
+    position: relative;
+    z-index: 1;
+  }
 
   &:hover {
-    border-color: ${({ theme }) => theme.primaryBorder};
+    border-color: ${({ theme }) => theme.border_strong};
     color: ${({ theme }) => theme.text_primary};
   }
 
-  @media (max-width: 480px) {
-    font-size: 11.5px;
-    padding: 7px 12px;
+  &:active {
+    transform: scale(0.98);
   }
+`;
+
+const FilterPill = styled(motion.div)`
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: ${({ theme }) => theme.primarySoft};
+  z-index: 0;
+`;
+
+const FilterCount = styled.span`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.78;
+`;
+
+const FeaturedList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-bottom: 40px;
+`;
+
+const FeaturedPlate = styled(motion.article)`
+  display: grid;
+  grid-template-columns: ${({ $reverse }) =>
+    $reverse
+      ? "minmax(0, 0.85fr) minmax(0, 1.15fr)"
+      : "minmax(0, 1.15fr) minmax(0, 0.85fr)"};
+  background: ${({ theme }) => theme.card};
+  border: 1px solid ${({ theme }) => theme.border_strong};
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: ${({ theme }) =>
+    theme.mode === "dark"
+      ? "inset 0 1px 0 rgba(255,255,255,0.06), 0 16px 40px rgba(0,0,0,0.34)"
+      : theme.shadow};
+  transition: border-color 180ms var(--ease-out);
+
+  &:hover {
+    border-color: ${({ theme }) => theme.primaryBorder};
+  }
+
+  &:hover img {
+    transform: scale(1.025);
+  }
+
+  &:hover [data-arrow] {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 920px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const FeaturedMedia = styled.div`
+  order: ${({ $reverse }) => ($reverse ? 2 : 1)};
+  background: ${({ theme }) => theme.card_light};
+  min-height: 320px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-right: ${({ theme, $reverse }) =>
+    $reverse ? "none" : `1px solid ${theme.border}`};
+  border-left: ${({ theme, $reverse }) =>
+    $reverse ? `1px solid ${theme.border}` : "none"};
+
+  @media (max-width: 920px) {
+    order: 1;
+    min-height: 220px;
+    border-left: none;
+    border-right: none;
+    border-bottom: 1px solid ${({ theme }) => theme.border};
+  }
+`;
+
+const FeaturedImg = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+  transition: transform 420ms var(--ease-out);
+`;
+
+const FeaturedBody = styled.div`
+  order: ${({ $reverse }) => ($reverse ? 1 : 2)};
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+
+  @media (max-width: 920px) {
+    order: 2;
+    padding: 24px 20px;
+  }
+`;
+
+const FeaturedMeta = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.text_muted};
+`;
+
+const FeaturedIndex = styled.span`
+  color: ${({ theme }) => theme.primary};
+`;
+
+const FeaturedTitle = styled.h3`
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.2vw, 38px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: ${({ theme }) => theme.text_primary};
+`;
+
+const FeaturedDesc = styled.p`
+  font-size: 15px;
+  line-height: 1.65;
+  color: ${({ theme }) => theme.text_secondary};
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+`;
+
+const FeaturedTags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+`;
+
+const FeaturedTag = styled.span`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: ${({ theme }) => theme.text_primary};
+  background: ${({ theme }) => theme.card_light};
+  border: 1px solid ${({ theme }) => theme.border};
+`;
+
+const FeaturedActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+`;
+
+const PlateLink = styled.a`
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid
+    ${({ theme, $primary }) =>
+      $primary ? theme.primary : theme.border_strong};
+  background: ${({ theme, $primary }) =>
+    $primary ? theme.primary : "transparent"};
+  color: ${({ theme, $primary }) => {
+    if (!$primary) return theme.text_primary;
+    return theme.mode === "dark" ? "#141413" : "#FFFFFF";
+  }};
+  transition: opacity 160ms var(--ease-out), border-color 160ms var(--ease-out);
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const InspectBtn = styled.span`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: ${({ theme }) => theme.primary};
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+
+  svg {
+    transition: transform 160ms var(--ease-out);
+  }
+`;
+
+const SubGridLabel = styled.div`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: ${({ theme }) => theme.text_muted};
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid ${({ theme }) => theme.border};
 `;
 
 const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 20px;
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -76,19 +293,20 @@ const Grid = styled.div`
 
   @media (max-width: 660px) {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 `;
 
 const Backdrop = styled(motion.div)`
   position: fixed;
   inset: 0;
-  background: rgba(10, 10, 9, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(12, 11, 9, 0.78);
+  backdrop-filter: blur(4px);
   z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 24px;
 
   @media (max-width: 480px) {
     padding: 12px;
@@ -97,24 +315,19 @@ const Backdrop = styled(motion.div)`
 
 const ModalCard = styled(motion.div)`
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   max-height: 88dvh;
   overflow-y: auto;
   background: ${({ theme }) => theme.card};
   border: 1px solid ${({ theme }) => theme.border_strong};
-  border-radius: 20px;
+  border-radius: 16px;
   box-shadow: ${({ theme }) => theme.shadow};
-
-  @media (max-width: 480px) {
-    max-height: 92dvh;
-    border-radius: 16px;
-  }
 `;
 
 const ModalImageWrap = styled.div`
   position: relative;
   width: 100%;
-  height: 260px;
+  height: 280px;
   background: ${({ theme }) => theme.card_light};
   border-bottom: 1px solid ${({ theme }) => theme.border};
   overflow: hidden;
@@ -128,18 +341,19 @@ const ModalImg = styled.img`
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   display: block;
 `;
 
 const CloseBtn = styled.button`
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  right: 12px;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(20, 20, 19, 0.78);
+  border-radius: 8px;
+  border: 1px solid rgba(245, 239, 228, 0.24);
+  background: rgba(17, 16, 14, 0.85);
   color: #f4f1ea;
   display: flex;
   align-items: center;
@@ -147,56 +361,47 @@ const CloseBtn = styled.button`
   cursor: pointer;
 
   &:hover {
-    background: rgba(20, 20, 19, 0.95);
+    background: rgba(17, 16, 14, 0.98);
   }
 `;
 
 const ModalBody = styled.div`
-  padding: 26px 28px 30px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
 
   @media (max-width: 480px) {
-    padding: 20px 18px 24px;
-    gap: 14px;
+    padding: 20px 16px 24px;
   }
 `;
 
 const ModalMeta = styled.div`
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.primary};
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.text_muted};
 `;
 
 const ModalTitle = styled.h3`
   font-family: var(--font-display);
-  font-size: clamp(24px, 5.5vw, 32px);
-  font-weight: 500;
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 400;
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.15;
 `;
 
 const ModalDesc = styled.p`
-  font-size: 15px;
-  line-height: 1.72;
+  font-size: 14px;
+  line-height: 1.65;
   color: ${({ theme }) => theme.text_secondary};
   white-space: pre-line;
   overflow-wrap: break-word;
-
-  @media (max-width: 480px) {
-    font-size: 14px;
-    line-height: 1.65;
-  }
 `;
 
 const ModalSectionLabel = styled.div`
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
   margin-bottom: 8px;
 `;
@@ -210,47 +415,18 @@ const TagList = styled.div`
 const Tag = styled.span`
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 5px 11px;
-  border-radius: 8px;
-  color: ${({ theme }) => theme.primary};
-  background: ${({ theme }) => theme.primarySoft};
-  border: 1px solid ${({ theme }) => theme.primaryBorder};
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: ${({ theme }) => theme.text_secondary};
+  background: ${({ theme }) => theme.card_light};
+  border: 1px solid ${({ theme }) => theme.border};
 `;
 
 const ModalActions = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 6px;
-`;
-
-const ModalLink = styled.a`
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  padding: 9px 16px;
-  border-radius: 9px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid
-    ${({ theme, $primary }) =>
-      $primary ? theme.primary : theme.border_strong};
-  background: ${({ theme, $primary }) =>
-    $primary ? theme.primary : theme.card_light};
-  color: ${({ theme, $primary }) =>
-    $primary ? theme.button_text : theme.text_primary};
-  transition: opacity 0.15s ease, border-color 0.15s ease;
-
-  &:hover {
-    opacity: 0.9;
-    border-color: ${({ theme }) => theme.primary};
-  }
-
-  @media (max-width: 420px) {
-    flex: 1 1 100%;
-  }
+  gap: 12px;
+  padding-top: 8px;
 `;
 
 const ModalFallback = styled.div`
@@ -260,21 +436,19 @@ const ModalFallback = styled.div`
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 30px;
+  font-size: 28px;
   color: ${({ theme }) => theme.text_primary};
-  background: linear-gradient(
-    135deg,
-    ${({ theme }) => theme.primarySoft},
-    ${({ theme }) => theme.card_light}
-  );
+  background: ${({ theme }) => theme.card_light};
 `;
 
 const CATEGORIES = [
   { key: "all", label: "All" },
-  { key: "web app", label: "Web Apps" },
-  { key: "android app", label: "Android Apps" },
-  { key: "machine learning", label: "Machine Learning" },
+  { key: "web app", label: "Web apps" },
+  { key: "machine learning", label: "Machine learning" },
 ];
+
+const formatCategory = (cat = "") =>
+  cat ? cat.charAt(0).toUpperCase() + cat.slice(1) : "";
 
 const ProjectModal = ({ project, onClose }) => {
   const [imgError, setImgError] = useState(false);
@@ -284,11 +458,16 @@ const ProjectModal = ({ project, onClose }) => {
   }, [project]);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [onClose]);
 
   return (
@@ -296,13 +475,14 @@ const ProjectModal = ({ project, onClose }) => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      transition={{ duration: 0.18, ease: EASE_OUT }}
       onClick={onClose}
     >
       <ModalCard
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        initial={{ opacity: 0, scale: 0.98, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: 12 }}
-        transition={{ duration: 0.22 }}
+        exit={{ opacity: 0, scale: 0.98, y: 8 }}
+        transition={{ duration: 0.2, ease: EASE_OUT }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -325,14 +505,14 @@ const ProjectModal = ({ project, onClose }) => {
 
         <ModalBody>
           <ModalMeta>
-            {project.category} · {project.date}
+            {formatCategory(project.category)} · {project.date}
           </ModalMeta>
           <ModalTitle>{project.title}</ModalTitle>
           <ModalDesc>{project.description}</ModalDesc>
 
           {project.tags?.length > 0 && (
             <div>
-              <ModalSectionLabel>Architecture & Stack</ModalSectionLabel>
+              <ModalSectionLabel>Architecture and stack</ModalSectionLabel>
               <TagList>
                 {project.tags.map((tag, idx) => (
                   <Tag key={`modal-tag-${idx}`}>{tag}</Tag>
@@ -344,23 +524,23 @@ const ProjectModal = ({ project, onClose }) => {
           {(project.github || project.webapp) && (
             <ModalActions>
               {project.github && (
-                <ModalLink
+                <PlateLink
                   href={project.github}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  View Source ↗
-                </ModalLink>
+                  View source
+                </PlateLink>
               )}
               {project.webapp && (
-                <ModalLink
+                <PlateLink
                   href={project.webapp}
                   target="_blank"
                   rel="noopener noreferrer"
                   $primary
                 >
-                  Open Live Demo ↗
-                </ModalLink>
+                  Open live demo
+                </PlateLink>
               )}
             </ModalActions>
           )}
@@ -373,18 +553,41 @@ const ProjectModal = ({ project, onClose }) => {
 const Projects = () => {
   const [toggle, setToggle] = useState("all");
   const [selected, setSelected] = useState(null);
+  const lastFocusedRef = useRef(null);
 
-  const filtered = projects.filter(
-    (item) => toggle === "all" || item.category === toggle
+  const handleSelect = useCallback((project) => {
+    lastFocusedRef.current = document.activeElement;
+    setSelected(project);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    setSelected(null);
+    if (lastFocusedRef.current && lastFocusedRef.current.focus) {
+      lastFocusedRef.current.focus();
+      lastFocusedRef.current = null;
+    }
+  }, []);
+
+  const filtered = useMemo(
+    () =>
+      projects.filter(
+        (item) => toggle === "all" || item.category === toggle
+      ),
+    [toggle]
   );
+
+  const showFeatured = toggle === "all" && filtered.length >= 2;
+  const featured = showFeatured ? filtered.slice(0, 2) : [];
+  const rest = showFeatured ? filtered.slice(2) : filtered;
 
   return (
     <Section id="Projects">
       <Inner>
         <SectionHeader
-          label="Selected Works"
+          index="03"
+          label="Selected works"
           title="Projects"
-          subtitle="Full-stack web platforms, Android applications, and machine learning projects. Click any card to inspect the full overview and tech stack."
+          subtitle="Full-stack web platforms and machine learning projects — select any plate to inspect details"
         />
 
         <FilterBar role="tablist" aria-label="Filter projects by category">
@@ -402,26 +605,112 @@ const Projects = () => {
                 $active={toggle === cat.key}
                 onClick={() => setToggle(cat.key)}
               >
-                {cat.label} ({count})
+                {toggle === cat.key && (
+                  <FilterPill
+                    layoutId="project-filter-pill"
+                    transition={{ duration: 0.24, ease: EASE_OUT }}
+                  />
+                )}
+                <span>{cat.label}</span>
+                <FilterCount>{count}</FilterCount>
               </FilterButton>
             );
           })}
         </FilterBar>
 
+        {featured.length > 0 && (
+          <FeaturedList>
+            {featured.map((project, idx) => (
+              <FeaturedPlate
+                key={`featured-${project.id}`}
+                $reverse={idx % 2 === 1}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.42, ease: EASE_OUT }}
+                onClick={() => handleSelect(project)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSelect(project);
+                  }
+                }}
+              >
+                <FeaturedMedia $reverse={idx % 2 === 1}>
+                  <FeaturedImg src={project.image} alt={project.title} />
+                </FeaturedMedia>
+                <FeaturedBody $reverse={idx % 2 === 1}>
+                  <FeaturedMeta>
+                    <FeaturedIndex>
+                      Featured 0{idx + 1} · {formatCategory(project.category)}
+                    </FeaturedIndex>
+                    <span>{project.date}</span>
+                  </FeaturedMeta>
+                  <FeaturedTitle>{project.title}</FeaturedTitle>
+                  <FeaturedDesc>{project.description}</FeaturedDesc>
+                  <FeaturedTags>
+                    {(project.tags || []).slice(0, 6).map((tag) => (
+                      <FeaturedTag key={tag}>{tag}</FeaturedTag>
+                    ))}
+                  </FeaturedTags>
+                  <FeaturedActions>
+                    {project.webapp && (
+                      <PlateLink
+                        href={project.webapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        $primary
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Live demo
+                      </PlateLink>
+                    )}
+                    {project.github && (
+                      <PlateLink
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Source
+                      </PlateLink>
+                    )}
+                    <InspectBtn>
+                      Case study{" "}
+                      <ArrowForwardRounded
+                        data-arrow="true"
+                        style={{ fontSize: 16 }}
+                      />
+                    </InspectBtn>
+                  </FeaturedActions>
+                </FeaturedBody>
+              </FeaturedPlate>
+            ))}
+          </FeaturedList>
+        )}
+
+        {showFeatured && rest.length > 0 && (
+          <SubGridLabel>Archive — {rest.length} more projects</SubGridLabel>
+        )}
+
         <Grid>
-          {filtered.map((project) => (
-            <ProjectCard
-              key={`project-${project.id}`}
-              project={project}
-              onSelect={setSelected}
-            />
-          ))}
+          <AnimatePresence>
+            {rest.map((project) => (
+              <ProjectCard
+                key={`project-${project.id}`}
+                project={project}
+                onSelect={handleSelect}
+              />
+            ))}
+          </AnimatePresence>
         </Grid>
       </Inner>
 
       <AnimatePresence>
         {selected && (
-          <ProjectModal project={selected} onClose={() => setSelected(null)} />
+          <ProjectModal project={selected} onClose={handleClose} />
         )}
       </AnimatePresence>
     </Section>

@@ -1,31 +1,15 @@
-import React, { Component, Suspense, useRef } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-
-class AvatarErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-
-  render() {
-    if (this.state.hasError) {
-      return null;
-    }
-    return this.props.children;
-  }
-}
+import CanvasBoundary from "./CanvasBoundary";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const COLORS = {
   skin: "#e8b48c",
   skinDark: "#d49a70",
-  hair: "#211c28",
-  hairHighlight: "#2f283a",
+  hair: "#151517",
+  hairHighlight: "#1E1E22",
   eye: "#16141f",
   hoodie: "#6f42d8",
   hoodieDark: "#512ca8",
@@ -39,7 +23,210 @@ const COLORS = {
   glowPink: "#f272c8",
 };
 
-const BoyModel = () => {
+// Builds a tapered, slightly flattened sculpted hair ribbon along a 3D curve
+function createHairLockGeometry(points, maxRadius = 0.13, flatY = 0.62, segments = 24, radial = 12) {
+  const curve = new THREE.CatmullRomCurve3(
+    points.map(([x, y, z]) => new THREE.Vector3(x, y, z))
+  );
+  const frames = curve.computeFrenetFrames(segments, false);
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let i = 0; i <= segments; i += 1) {
+    const t = i / segments;
+    const p = curve.getPointAt(t);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+
+    // Plump root tapering cleanly to a sculpted pointed tip
+    const profile =
+      t < 0.18
+        ? 0.65 + (t / 0.18) * 0.35
+        : Math.pow(1 - (t - 0.18) / 0.82, 0.82);
+    const r = Math.max(0.004, maxRadius * profile);
+
+    for (let j = 0; j <= radial; j += 1) {
+      const u = j / radial;
+      const theta = u * Math.PI * 2;
+      const cos = Math.cos(theta) * r;
+      const sin = Math.sin(theta) * r * flatY;
+
+      positions.push(
+        p.x + N.x * cos + B.x * sin,
+        p.y + N.y * cos + B.y * sin,
+        p.z + N.z * cos + B.z * sin
+      );
+      uvs.push(u, t);
+    }
+  }
+
+  const row = radial + 1;
+  for (let i = 0; i < segments; i += 1) {
+    for (let j = 0; j < radial; j += 1) {
+      const a = i * row + j;
+      const b = (i + 1) * row + j;
+      const c = (i + 1) * row + (j + 1);
+      const d = i * row + (j + 1);
+      indices.push(a, b, d);
+      indices.push(b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+const HAIR_LOCKS = [
+  // Tall swept central crest (sweeping up & slightly to viewer's left)
+  {
+    points: [[0.18, 0.42, -0.32], [0.1, 0.72, -0.04], [-0.04, 0.86, 0.22], [-0.24, 0.76, 0.4]],
+    radius: 0.21,
+    flat: 0.72,
+    shade: "base",
+  },
+  {
+    points: [[-0.08, 0.44, -0.26], [-0.14, 0.78, -0.02], [-0.26, 0.8, 0.26], [-0.42, 0.62, 0.38]],
+    radius: 0.175,
+    flat: 0.68,
+    shade: "hi",
+  },
+  {
+    points: [[0.3, 0.38, -0.22], [0.24, 0.68, 0.04], [0.06, 0.78, 0.32], [-0.12, 0.66, 0.48]],
+    radius: 0.16,
+    flat: 0.68,
+    shade: "hi",
+  },
+  // Secondary crown volume layering
+  {
+    points: [[0.06, 0.56, -0.1], [0.28, 0.72, 0.08], [0.46, 0.58, 0.24], [0.56, 0.42, 0.32]],
+    radius: 0.145,
+    flat: 0.66,
+    shade: "base",
+  },
+  {
+    points: [[-0.18, 0.54, -0.18], [-0.36, 0.66, 0.04], [-0.52, 0.5, 0.22], [-0.62, 0.36, 0.24]],
+    radius: 0.14,
+    flat: 0.65,
+    shade: "base",
+  },
+  // Parted front bangs (inverted-V forehead gap like reference photo)
+  {
+    points: [[0.04, 0.66, 0.26], [-0.16, 0.54, 0.46], [-0.34, 0.38, 0.54], [-0.42, 0.26, 0.48]],
+    radius: 0.125,
+    flat: 0.64,
+    shade: "hi",
+  },
+  {
+    points: [[-0.22, 0.56, 0.32], [-0.42, 0.44, 0.46], [-0.54, 0.28, 0.44], [-0.58, 0.14, 0.36]],
+    radius: 0.11,
+    flat: 0.62,
+    shade: "base",
+  },
+  // Right comma swoop framing right brow
+  {
+    points: [[0.14, 0.64, 0.28], [0.24, 0.5, 0.5], [0.2, 0.34, 0.56], [0.1, 0.26, 0.54]],
+    radius: 0.115,
+    flat: 0.62,
+    shade: "hi",
+  },
+  {
+    points: [[0.28, 0.56, 0.28], [0.44, 0.44, 0.44], [0.54, 0.26, 0.42], [0.56, 0.12, 0.32]],
+    radius: 0.11,
+    flat: 0.62,
+    shade: "base",
+  },
+  // Feathered side spikes flaring gently above ears
+  {
+    points: [[-0.42, 0.38, -0.06], [-0.62, 0.4, -0.02], [-0.76, 0.36, 0.08], [-0.82, 0.3, 0.14]],
+    radius: 0.1,
+    flat: 0.58,
+    shade: "base",
+  },
+  {
+    points: [[-0.46, 0.26, -0.14], [-0.66, 0.22, -0.16], [-0.78, 0.16, -0.12]],
+    radius: 0.085,
+    flat: 0.56,
+    shade: "hi",
+  },
+  {
+    points: [[0.42, 0.38, -0.06], [0.62, 0.4, -0.02], [0.74, 0.35, 0.06], [0.8, 0.28, 0.1]],
+    radius: 0.095,
+    flat: 0.58,
+    shade: "base",
+  },
+  // Back crown & flared nape tips
+  {
+    points: [[0, 0.52, -0.26], [0, 0.24, -0.6], [-0.04, -0.08, -0.64], [-0.08, -0.34, -0.56]],
+    radius: 0.22,
+    flat: 0.68,
+    shade: "base",
+  },
+  {
+    points: [[-0.24, 0.34, -0.38], [-0.42, 0.04, -0.54], [-0.48, -0.24, -0.5], [-0.58, -0.34, -0.44]],
+    radius: 0.135,
+    flat: 0.62,
+    shade: "base",
+  },
+  {
+    points: [[0.24, 0.34, -0.38], [0.42, 0.04, -0.54], [0.48, -0.24, -0.5], [0.56, -0.34, -0.44]],
+    radius: 0.135,
+    flat: 0.62,
+    shade: "base",
+  },
+];
+
+const SculptedHair = () => {
+  const geometries = useMemo(
+    () =>
+      HAIR_LOCKS.map((lock) =>
+        createHairLockGeometry(lock.points, lock.radius, lock.flat)
+      ),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      geometries.forEach((g) => g.dispose());
+    };
+  }, [geometries]);
+
+  return (
+    <group>
+      {/* Smooth base skull hair cap */}
+      <mesh position={[0, 0.13, -0.06]} scale={[1.05, 0.99, 1.04]}>
+        <sphereGeometry
+          args={[0.62, 40, 32, 0, Math.PI * 2, 0, Math.PI * 0.6]}
+        />
+        <meshStandardMaterial color={C_HAIR_BASE} roughness={0.68} />
+      </mesh>
+      <mesh position={[0, 0.0, -0.22]} scale={[0.98, 0.92, 0.86]}>
+        <sphereGeometry args={[0.56, 32, 28]} />
+        <meshStandardMaterial color={C_HAIR_BASE} roughness={0.7} />
+      </mesh>
+
+      {/* Sculpted curved hair locks matching uploaded reference */}
+      {geometries.map((geo, idx) => (
+        <mesh key={idx} geometry={geo}>
+          <meshStandardMaterial
+            color={HAIR_LOCKS[idx].shade === "hi" ? C_HAIR_HI : C_HAIR_BASE}
+            roughness={HAIR_LOCKS[idx].shade === "hi" ? 0.6 : 0.68}
+            metalness={0.04}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
+const C_HAIR_BASE = COLORS.hair;
+const C_HAIR_HI = COLORS.hairHighlight;
+
+const BoyModel = ({ reducedMotion }) => {
   const headRef = useRef();
   const leftEyeRef = useRef();
   const rightEyeRef = useRef();
@@ -48,6 +235,7 @@ const BoyModel = () => {
   const blinkTimer = useRef(0);
 
   useFrame((state, delta) => {
+    if (reducedMotion) return;
     const t = state.clock.getElapsedTime();
 
     // Subtle pointer tracking for the head
@@ -105,7 +293,11 @@ const BoyModel = () => {
 
   return (
     <group position={[0, -0.55, 0]}>
-      <Float speed={2} rotationIntensity={0.08} floatIntensity={0.35}>
+      <Float
+        speed={reducedMotion ? 0 : 2}
+        rotationIntensity={reducedMotion ? 0 : 0.08}
+        floatIntensity={reducedMotion ? 0 : 0.35}
+      >
         {/* Torso / Hoodie */}
         <group position={[0, 0.05, 0]}>
           <RoundedBox args={[1.18, 1.25, 0.72]} radius={0.28} smoothness={6}>
@@ -242,57 +434,7 @@ const BoyModel = () => {
             <meshStandardMaterial color={COLORS.skin} roughness={0.55} />
           </mesh>
 
-          {/* Hair Cap (covers top & back smoothly in 360°) */}
-          <mesh position={[0, 0.14, -0.08]} scale={[1.06, 0.98, 1.05]}>
-            <sphereGeometry
-              args={[0.62, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.62]}
-            />
-            <meshStandardMaterial color={COLORS.hair} roughness={0.72} />
-          </mesh>
-          {/* Back hair volume */}
-          <mesh position={[0, 0.02, -0.26]} scale={[0.98, 0.95, 0.85]}>
-            <sphereGeometry args={[0.56, 24, 24]} />
-            <meshStandardMaterial color={COLORS.hair} roughness={0.75} />
-          </mesh>
-          {/* Sculpted wavy front hair tufts */}
-          <mesh
-            position={[-0.22, 0.56, 0.24]}
-            rotation={[0.45, -0.2, 0.35]}
-            scale={[1.25, 0.72, 0.9]}
-          >
-            <sphereGeometry args={[0.24, 20, 20]} />
-            <meshStandardMaterial
-              color={COLORS.hairHighlight}
-              roughness={0.68}
-            />
-          </mesh>
-          <mesh
-            position={[0.08, 0.62, 0.26]}
-            rotation={[0.35, 0.1, -0.15]}
-            scale={[1.35, 0.76, 0.95]}
-          >
-            <sphereGeometry args={[0.25, 20, 20]} />
-            <meshStandardMaterial color={COLORS.hair} roughness={0.68} />
-          </mesh>
-          <mesh
-            position={[0.34, 0.48, 0.22]}
-            rotation={[0.4, 0.3, -0.5]}
-            scale={[1.05, 0.68, 0.85]}
-          >
-            <sphereGeometry args={[0.21, 20, 20]} />
-            <meshStandardMaterial
-              color={COLORS.hairHighlight}
-              roughness={0.68}
-            />
-          </mesh>
-          <mesh
-            position={[-0.45, 0.36, 0.18]}
-            rotation={[0.25, -0.4, 0.55]}
-            scale={[0.85, 0.75, 0.75]}
-          >
-            <sphereGeometry args={[0.19, 16, 16]} />
-            <meshStandardMaterial color={COLORS.hair} roughness={0.72} />
-          </mesh>
+          <SculptedHair />
 
           {/* Left Eye */}
           <group ref={leftEyeRef} position={[-0.21, 0.04, 0.53]}>
@@ -470,13 +612,51 @@ const BoyModel = () => {
 };
 
 const BoyAvatarCanvas = () => {
+  const reducedMotion = usePrefersReducedMotion();
+  const [contextLost, setContextLost] = useState(false);
+
+  const handleCreated = useCallback(({ gl }) => {
+    const dom = gl.domElement;
+    const onLost = (event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => {
+      setContextLost(false);
+    };
+    dom.addEventListener("webglcontextlost", onLost, false);
+    dom.addEventListener("webglcontextrestored", onRestored, false);
+  }, []);
+
+  useEffect(() => {
+    setContextLost(false);
+  }, []);
+
+  if (contextLost) {
+    return (
+      <CanvasBoundary
+        title="3D avatar paused"
+        message="WebGL context was lost. Reload to restore it"
+      >
+        <div />
+      </CanvasBoundary>
+    );
+  }
+
   return (
-    <AvatarErrorBoundary>
+    <CanvasBoundary
+      title="3D avatar unavailable"
+      message="Interactive avatar requires WebGL support"
+    >
       <Canvas
+        frameloop={reducedMotion ? "demand" : "always"}
         dpr={[1, 2]}
-        camera={{ position: [0, 0.35, 6.0], fov: 36 }}
+        camera={{ position: [0, 0.42, 6.25], fov: 36 }}
         gl={{ antialias: true, alpha: true }}
+        onCreated={handleCreated}
         style={{ width: "100%", height: "100%", cursor: "grab" }}
+        aria-label="Interactive 3D waving character avatar"
+        role="img"
       >
         <ambientLight intensity={0.75} />
         <hemisphereLight args={["#e8e0ff", "#251c45", 0.65]} />
@@ -488,7 +668,7 @@ const BoyAvatarCanvas = () => {
         />
         <pointLight position={[0, -1, 2]} intensity={0.6} color="#854CE6" />
         <Suspense fallback={null}>
-          <BoyModel />
+          <BoyModel reducedMotion={reducedMotion} />
         </Suspense>
         <OrbitControls
           enableZoom={false}
@@ -499,7 +679,7 @@ const BoyAvatarCanvas = () => {
           dampingFactor={0.08}
         />
       </Canvas>
-    </AvatarErrorBoundary>
+    </CanvasBoundary>
   );
 };
 

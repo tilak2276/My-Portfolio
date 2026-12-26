@@ -1,59 +1,100 @@
-import React, { Component, Suspense } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Preload, useGLTF } from "@react-three/drei";
+import { OrbitControls, useGLTF } from "@react-three/drei";
+import { useTheme } from "styled-components";
+import CanvasBoundary from "./CanvasBoundary";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
-class CanvasErrorBoundary extends Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
+const MODEL_PATH = `${process.env.PUBLIC_URL}/planet/scene.gltf`;
 
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
+const EarthModel = ({ accentColor, isDark }) => {
+  const earth = useGLTF(MODEL_PATH);
 
-  render() {
-    if (this.state.hasError) {
-      return null;
-    }
-    return this.props.children;
-  }
-}
-
-const Earth = () => {
-  const earth = useGLTF(`${process.env.PUBLIC_URL}/planet/scene.gltf`);
   return (
-    <primitive object={earth.scene} scale={3} position-y={0} rotation-y={0} />
+    <group>
+      <primitive object={earth.scene} scale={2.55} position-y={0} rotation-y={0} />
+      <mesh rotation={[Math.PI / 2.2, 0.22, 0]}>
+        <torusGeometry args={[3.05, 0.014, 12, 96]} />
+        <meshBasicMaterial
+          color={accentColor}
+          transparent
+          opacity={isDark ? 0.36 : 0.42}
+        />
+      </mesh>
+    </group>
   );
 };
 
-const EarthCanvas = () => {
+const EarthCanvas = ({ paused = false }) => {
+  const theme = useTheme();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [contextLost, setContextLost] = useState(false);
+
+  const shouldAutoRotate = !paused && !prefersReducedMotion;
+
+  const handleCreated = useCallback(({ gl }) => {
+    const dom = gl.domElement;
+    const onLost = (event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const onRestored = () => {
+      setContextLost(false);
+    };
+    dom.addEventListener("webglcontextlost", onLost, false);
+    dom.addEventListener("webglcontextrestored", onRestored, false);
+  }, []);
+
+  useEffect(() => {
+    setContextLost(false);
+  }, []);
+
+  if (contextLost) {
+    return (
+      <CanvasBoundary
+        title="3D globe paused"
+        message="WebGL context was lost. Reload or scroll back to restore it"
+      >
+        <div />
+      </CanvasBoundary>
+    );
+  }
+
   return (
-    <CanvasErrorBoundary>
+    <CanvasBoundary
+      title="3D globe unavailable"
+      message="Interactive globe requires WebGL support"
+    >
       <Canvas
-        shadows
-        frameloop="demand"
+        frameloop={shouldAutoRotate ? "always" : "demand"}
         dpr={[1, 2]}
-        gl={{ preserveDrawingBuffer: true }}
+        gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
         camera={{
           fov: 45,
           near: 0.1,
-          far: 200,
-          position: [-4, 3, 6],
+          far: 100,
+          position: [-4.4, 2.8, 6.2],
         }}
+        onCreated={handleCreated}
+        aria-label="Interactive 3D stylized planet globe"
+        role="img"
       >
         <Suspense fallback={null}>
           <OrbitControls
-            autoRotate
+            autoRotate={shouldAutoRotate}
+            autoRotateSpeed={0.9}
             enableZoom={false}
+            enablePan={false}
             maxPolarAngle={Math.PI / 2}
-            minPolarAngle={Math.PI / 2}
+            minPolarAngle={Math.PI / 2.6}
           />
-          <Earth />
-          <Preload all />
+          <EarthModel
+            accentColor={theme.primary}
+            isDark={theme.mode === "dark"}
+          />
         </Suspense>
       </Canvas>
-    </CanvasErrorBoundary>
+    </CanvasBoundary>
   );
 };
 

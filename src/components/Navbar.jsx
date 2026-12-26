@@ -7,30 +7,51 @@ import {
   DarkModeRounded,
   LightModeRounded,
   MenuRounded,
+  SearchRounded,
 } from "@mui/icons-material";
+
+const SkipLink = styled.a`
+  position: fixed;
+  top: -64px;
+  left: 16px;
+  z-index: 100;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: ${({ theme }) => theme.button};
+  color: ${({ theme }) => theme.button_text};
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: top 160ms var(--ease-out);
+
+  &:focus {
+    top: 12px;
+  }
+`;
 
 const Nav = styled.header`
   background-color: ${({ theme }) => theme.bgNav};
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid ${({ theme }) => theme.border};
-  height: 72px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: sticky;
   top: 0;
   z-index: 50;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
-
-  @media screen and (max-width: 600px) {
-    height: 64px;
-  }
+  transition: background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
 `;
 
 const NavbarContainer = styled.div`
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
   padding: 0 24px;
   display: flex;
   align-items: center;
@@ -39,42 +60,42 @@ const NavbarContainer = styled.div`
 
   @media screen and (max-width: 600px) {
     padding: 0 16px;
-    gap: 10px;
+    gap: 12px;
   }
 `;
 
 const NavLogo = styled(LinkR)`
   font-family: var(--font-display);
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-decoration: none;
   color: ${({ theme }) => theme.text_primary};
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   white-space: nowrap;
   min-width: 0;
+  transition: color 160ms var(--ease-out);
 
   span {
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  &:hover span {
+  &:hover {
     color: ${({ theme }) => theme.primary};
   }
 
   @media screen and (max-width: 600px) {
-    font-size: 18.5px;
-    gap: 8px;
+    font-size: 18px;
   }
 `;
 
-const LogoDot = styled.span`
+const LogoMark = styled.span`
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: 2px;
   background: ${({ theme }) => theme.primary};
   display: inline-block;
   flex-shrink: 0;
@@ -83,7 +104,7 @@ const LogoDot = styled.span`
 const NavItems = styled.nav`
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 24px;
 
   @media screen and (max-width: 1060px) {
     gap: 16px;
@@ -95,11 +116,12 @@ const NavItems = styled.nav`
 `;
 
 const NavLink = styled.a`
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
   color: ${({ theme }) => theme.text_secondary};
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: color 160ms var(--ease-out);
   white-space: nowrap;
 
   &:hover {
@@ -110,50 +132,94 @@ const NavLink = styled.a`
 const RightActions = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 `;
 
-const ThemeToggle = styled.button`
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+const CmdButton = styled.button`
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
   background: ${({ theme }) => theme.card};
-  color: ${({ theme }) => theme.text_primary};
+  color: ${({ theme }) => theme.text_secondary};
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+
+  &:hover {
+    border-color: ${({ theme }) => theme.border_strong};
+    color: ${({ theme }) => theme.text_primary};
+    background: ${({ theme }) => theme.card_light};
+  }
+
+  @media screen and (max-width: 600px) {
+    padding: 0;
+    width: 36px;
+    justify-content: center;
+
+    span {
+      display: none;
+    }
+  }
+`;
+
+const ThemeToggle = styled.button`
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid ${({ theme }) => theme.border};
+  background: ${({ theme }) => theme.card};
+  color: ${({ theme }) => theme.text_secondary};
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease,
-    transform 0.15s ease;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
 
   &:hover {
     border-color: ${({ theme }) => theme.border_strong};
-    transform: translateY(-1px);
+    color: ${({ theme }) => theme.text_primary};
+    background: ${({ theme }) => theme.card_light};
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 `;
 
 const GithubButton = styled.a`
-  font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 500;
+  height: 36px;
   border: 1px solid ${({ theme }) => theme.border_strong};
   color: ${({ theme }) => theme.text_primary};
   background: ${({ theme }) => theme.card};
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  padding: 9px 15px;
+  border-radius: 8px;
+  padding: 0 16px;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 0.2s ease, color 0.2s ease,
-    background-color 0.2s ease;
+  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
 
   &:hover {
-    border-color: ${({ theme }) => theme.primary};
-    color: ${({ theme }) => theme.primary};
+    border-color: ${({ theme }) => theme.primaryBorder};
+    background: ${({ theme }) => theme.card_light};
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 
   @media screen and (max-width: 900px) {
@@ -162,9 +228,9 @@ const GithubButton = styled.a`
 `;
 
 const MobileIcon = styled.button`
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
   background: ${({ theme }) => theme.card};
   color: ${({ theme }) => theme.text_primary};
@@ -172,6 +238,13 @@ const MobileIcon = styled.button`
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+
+  &:hover {
+    border-color: ${({ theme }) => theme.border_strong};
+    background: ${({ theme }) => theme.card_light};
+  }
 
   @media screen and (max-width: 900px) {
     display: flex;
@@ -180,21 +253,20 @@ const MobileIcon = styled.button`
 
 const MobileMenu = styled.div`
   position: fixed;
-  top: 72px;
+  top: 64px;
   left: 0;
   right: 0;
-  max-height: calc(100dvh - 72px);
+  max-height: calc(100dvh - 64px);
   overflow-y: auto;
   background: ${({ theme }) => theme.bg};
   border-bottom: 1px solid ${({ theme }) => theme.border_strong};
-  padding: 20px 24px 28px;
+  padding: 16px 24px 24px;
   display: none;
   flex-direction: column;
-  gap: 14px;
-  box-shadow: ${({ theme }) => theme.shadow};
-  transition: transform 0.28s ease, opacity 0.28s ease;
+  gap: 8px;
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
   transform: ${({ $isOpen }) =>
-    $isOpen ? "translateY(0)" : "translateY(-16px)"};
+    $isOpen ? "translateY(0)" : "translateY(-8px)"};
   opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
   pointer-events: ${({ $isOpen }) => ($isOpen ? "auto" : "none")};
   z-index: 49;
@@ -204,20 +276,18 @@ const MobileMenu = styled.div`
   }
 
   @media screen and (max-width: 600px) {
-    top: 64px;
-    max-height: calc(100dvh - 64px);
-    padding: 18px 20px 24px;
+    padding: 16px 16px 24px;
   }
 
   ${NavLink} {
-    font-size: 14px;
-    padding: 6px 0;
+    font-size: 15px;
+    padding: 8px 0;
   }
 
   ${GithubButton} {
     display: inline-flex;
     width: fit-content;
-    margin-top: 6px;
+    margin-top: 8px;
   }
 `;
 
@@ -230,7 +300,7 @@ const NAV_LINKS = [
   { label: "Contact", href: "#Contact" },
 ];
 
-const Navbar = ({ isDark, onToggleTheme }) => {
+const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
 
@@ -251,10 +321,11 @@ const Navbar = ({ isDark, onToggleTheme }) => {
 
   return (
     <>
+      <SkipLink href="#main-content">Skip to content</SkipLink>
       <Nav>
         <NavbarContainer>
           <NavLogo to="/">
-            <LogoDot />
+            <LogoMark aria-hidden="true" />
             <span>{Bio.name}</span>
           </NavLogo>
 
@@ -267,6 +338,18 @@ const Navbar = ({ isDark, onToggleTheme }) => {
           </NavItems>
 
           <RightActions>
+            {onOpenPalette && (
+              <CmdButton
+                type="button"
+                onClick={onOpenPalette}
+                aria-label="Open quick search (Ctrl+K)"
+                title="Quick jump (Ctrl+K)"
+              >
+                <SearchRounded style={{ fontSize: 16 }} />
+                <span>Ctrl K</span>
+              </CmdButton>
+            )}
+
             <ThemeToggle
               type="button"
               onClick={onToggleTheme}
@@ -287,7 +370,7 @@ const Navbar = ({ isDark, onToggleTheme }) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              GitHub ↗
+              GitHub
             </GithubButton>
 
             <MobileIcon
@@ -297,9 +380,9 @@ const Navbar = ({ isDark, onToggleTheme }) => {
               aria-expanded={isOpen}
             >
               {isOpen ? (
-                <CloseRounded style={{ fontSize: 20 }} />
+                <CloseRounded style={{ fontSize: 18 }} />
               ) : (
-                <MenuRounded style={{ fontSize: 20 }} />
+                <MenuRounded style={{ fontSize: 18 }} />
               )}
             </MobileIcon>
           </RightActions>
@@ -321,12 +404,12 @@ const Navbar = ({ isDark, onToggleTheme }) => {
           target="_blank"
           rel="noopener noreferrer"
           style={{
-            background: theme.primary,
+            background: theme.button,
             color: theme.button_text,
-            borderColor: theme.primary,
+            borderColor: theme.button,
           }}
         >
-          GitHub Profile ↗
+          GitHub profile
         </GithubButton>
       </MobileMenu>
     </>

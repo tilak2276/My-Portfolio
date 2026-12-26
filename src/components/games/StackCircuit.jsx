@@ -3,6 +3,7 @@ import styled from "styled-components";
 import {
   ArrowForwardRounded,
   CheckCircleOutlineRounded,
+  ErrorOutlineRounded,
   RefreshRounded,
   RestartAltRounded,
 } from "@mui/icons-material";
@@ -11,44 +12,44 @@ const ROUNDS = [
   {
     id: "web",
     plate: "Plate A",
-    title: "Full-Stack Web Request Flow",
+    title: "Full-stack web request flow",
     prompt:
       "Arrange the layers in order from user interaction to persistent storage.",
     steps: [
       { id: "ui", label: "React UI", hint: "Client view" },
       { id: "api", label: "Express API", hint: "Route handler" },
-      { id: "auth", label: "JWT Middleware", hint: "Verify token" },
-      { id: "db", label: "PostgreSQL", hint: "Persist data" },
+      { id: "auth", label: "JWT middleware", hint: "Verify token" },
+      { id: "db", label: "MongoDB", hint: "Persist data" },
     ],
-    note: "A typical MERN/PERN request travels from the React client to the Express router, clears JWT verification, and queries the relational database.",
+    note: "A typical MERN request travels from the React client to the Express router, clears JWT verification, and queries MongoDB.",
   },
   {
-    id: "android",
+    id: "rag",
     plate: "Plate B",
-    title: "Android MVVM Architecture",
+    title: "Document RAG pipeline",
     prompt:
-      "Order the components from screen rendering down to remote network fetch.",
+      "Order the stages from document upload to cited streaming answer.",
     steps: [
-      { id: "xml", label: "Activity / XML", hint: "View layer" },
-      { id: "vm", label: "ViewModel", hint: "UI state" },
-      { id: "repo", label: "Repository", hint: "Data source" },
-      { id: "retro", label: "Retrofit API", hint: "HTTP client" },
+      { id: "upload", label: "File upload", hint: "PDF / MD / TXT" },
+      { id: "embed", label: "Chunk & embed", hint: "MiniLM vectors" },
+      { id: "search", label: "Vector search", hint: "Retrieve context" },
+      { id: "stream", label: "SSE response", hint: "Cited answer" },
     ],
-    note: "MVVM keeps Activity/XML decoupled from networking: UI observes ViewModel state, which delegates data loading to a Repository backed by Retrofit.",
+    note: "Documents are split into chunks and embedded locally, matched via vector search, and streamed back over SSE with inline citations.",
   },
   {
     id: "ml",
     plate: "Plate C",
-    title: "ML Inference Pipeline",
+    title: "ML inference pipeline",
     prompt:
-      "Sequence the stages from raw image upload to tumor prediction response.",
+      "Sequence the stages from raw dataset input to trained model output.",
     steps: [
-      { id: "raw", label: "Image Upload", hint: "Raw input" },
-      { id: "prep", label: "Preprocessing", hint: "Resize & norm" },
-      { id: "model", label: "VGG16 Model", hint: "Inference" },
-      { id: "json", label: "JSON Verdict", hint: "API output" },
+      { id: "raw", label: "Raw dataset", hint: "Input data" },
+      { id: "prep", label: "Preprocessing", hint: "pandas & NumPy" },
+      { id: "model", label: "scikit-learn", hint: "Train & tune" },
+      { id: "json", label: "Prediction", hint: "Scored output" },
     ],
-    note: "Incoming images must be resized and normalized to match training tensors before running through the model and returning a structured JSON prediction.",
+    note: "Raw data is cleaned, encoded, and scaled with pandas and NumPy before fitting scikit-learn models and generating predictions.",
   },
 ];
 
@@ -86,64 +87,83 @@ const RoundPills = styled.div`
 
 const RoundBtn = styled.button`
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  padding: 6px 12px;
+  font-size: 12px;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 1px solid
-    ${({ theme, $active }) => ($active ? theme.primary : theme.border)};
+    ${({ theme, $active }) => ($active ? theme.primaryBorder : theme.border)};
   background: ${({ theme, $active }) =>
     $active ? theme.primarySoft : theme.bg};
   color: ${({ theme, $active }) =>
     $active ? theme.primary : theme.text_secondary};
   cursor: pointer;
+  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 
   &:hover {
-    border-color: ${({ theme }) => theme.primaryBorder};
+    border-color: ${({ theme }) => theme.border_strong};
+    color: ${({ theme }) => theme.text_primary};
   }
+`;
+
+const SolvedDot = styled.span`
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: ${({ theme }) => theme.positive};
+  flex-shrink: 0;
 `;
 
 const StatChip = styled.div`
   font-family: var(--font-mono);
   font-size: 12px;
-  padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+  height: 36px;
+  padding: 0 12px;
   border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
   border: 1px solid ${({ theme }) => theme.border};
   background: ${({ theme }) => theme.bg};
   color: ${({ theme }) => theme.text_secondary};
 
   strong {
     color: ${({ theme }) => theme.text_primary};
-    margin-left: 6px;
+    font-weight: 500;
+    margin-left: 8px;
   }
 `;
 
 const Board = styled.div`
   background: ${({ theme }) => theme.bg};
   border: 1px solid ${({ theme }) => theme.border_strong};
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
 
   @media (max-width: 600px) {
-    padding: 18px 16px;
+    padding: 16px;
+    gap: 20px;
   }
 `;
 
 const PlateMeta = styled.div`
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: ${({ theme }) => theme.primary};
   margin-bottom: 4px;
 `;
 
 const RoundTitle = styled.h4`
   font-family: var(--font-display);
-  font-size: clamp(20px, 5vw, 25px);
-  font-weight: 500;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 400;
   color: ${({ theme }) => theme.text_primary};
 `;
 
@@ -155,11 +175,9 @@ const RoundPrompt = styled.p`
 
 const ZoneLabel = styled.div`
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 `;
 
 const SlotRow = styled.div`
@@ -179,21 +197,29 @@ const SlotRow = styled.div`
 const Slot = styled.button`
   position: relative;
   min-height: 76px;
-  border-radius: 10px;
+  border-radius: 8px;
   border: 1px
     ${({ $filled, $status }) =>
       $status === "correct" || $status === "wrong" || $filled
         ? "solid"
         : "dashed"}
     ${({ theme, $status, $filled }) => {
-      if ($status === "correct") return "#4ade80";
-      if ($status === "wrong") return "#f87171";
+      if ($status === "correct") return theme.positive;
+      if ($status === "wrong") return theme.negative;
       if ($filled) return theme.primaryBorder;
       return theme.border_strong;
     }};
   background: ${({ theme, $status, $filled }) => {
-    if ($status === "correct") return "rgba(74, 222, 128, 0.1)";
-    if ($status === "wrong") return "rgba(248, 113, 113, 0.1)";
+    if ($status === "correct") {
+      return theme.mode === "dark"
+        ? "rgba(76, 195, 138, 0.1)"
+        : "rgba(22, 163, 74, 0.08)";
+    }
+    if ($status === "wrong") {
+      return theme.mode === "dark"
+        ? "rgba(229, 72, 77, 0.1)"
+        : "rgba(220, 38, 38, 0.08)";
+    }
     if ($filled) return theme.primarySoft;
     return theme.card_light;
   }};
@@ -205,16 +231,23 @@ const Slot = styled.button`
   gap: 4px;
   text-align: left;
   cursor: ${({ $filled }) => ($filled ? "pointer" : "default")};
-  transition: border-color 0.2s ease, transform 0.15s ease;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 
-  &:hover {
-    transform: ${({ $filled }) => ($filled ? "translateY(-1px)" : "none")};
+  &:hover:not(:disabled) {
+    border-color: ${({ theme, $status }) =>
+      $status === "correct"
+        ? theme.positive
+        : $status === "wrong"
+        ? theme.negative
+        : theme.primary};
   }
 `;
 
 const SlotIndex = styled.span`
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: ${({ theme }) => theme.text_muted};
 `;
 
@@ -227,64 +260,71 @@ const SlotLabel = styled.span`
 `;
 
 const SlotHint = styled.span`
-  font-size: 11.5px;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_secondary};
 `;
 
 const PoolRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  min-height: 46px;
+  gap: 8px;
+  min-height: 48px;
+  align-items: center;
 `;
 
 const PoolCard = styled.button`
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 10px 15px;
-  border-radius: 10px;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border_strong};
   background: ${({ theme }) => theme.card};
   color: ${({ theme }) => theme.text_primary};
   cursor: pointer;
-  transition: border-color 0.18s ease, transform 0.15s ease;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 
   strong {
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
   }
 
   span {
-    font-size: 11px;
+    font-size: 12px;
     color: ${({ theme }) => theme.text_muted};
   }
 
   &:hover {
-    border-color: ${({ theme }) => theme.primary};
-    transform: translateY(-2px);
+    border-color: ${({ theme }) => theme.primaryBorder};
+    background: ${({ theme }) => theme.card_light};
   }
 `;
 
 const FeedbackBox = styled.div`
-  padding: 14px 16px;
-  border-radius: 10px;
+  padding: 12px 16px;
+  border-radius: 8px;
   border: 1px solid
-    ${({ $ok }) =>
-      $ok ? "rgba(74, 222, 128, 0.35)" : "rgba(248, 113, 113, 0.35)"};
-  background: ${({ $ok }) =>
-    $ok ? "rgba(74, 222, 128, 0.08)" : "rgba(248, 113, 113, 0.08)"};
+    ${({ theme, $ok }) => ($ok ? theme.positive : theme.negative)};
+  background: ${({ theme, $ok }) =>
+    $ok
+      ? theme.mode === "dark"
+        ? "rgba(76, 195, 138, 0.08)"
+        : "rgba(22, 163, 74, 0.06)"
+      : theme.mode === "dark"
+      ? "rgba(229, 72, 77, 0.08)"
+      : "rgba(220, 38, 38, 0.06)"};
   color: ${({ theme }) => theme.text_primary};
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
 
   svg {
-    color: ${({ $ok }) => ($ok ? "#4ade80" : "#f87171")};
+    color: ${({ theme, $ok }) => ($ok ? theme.positive : theme.negative)};
     flex-shrink: 0;
     margin-top: 2px;
   }
@@ -295,17 +335,25 @@ const Actions = styled.div`
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
+`;
+
+const ActionGroup = styled.div`
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 `;
 
 const Btn = styled.button`
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 500;
-  padding: 9px 16px;
+  padding: 0 16px;
   border-radius: 8px;
   border: 1px solid
     ${({ theme, $primary }) =>
@@ -313,8 +361,18 @@ const Btn = styled.button`
   background: ${({ theme, $primary }) =>
     $primary ? theme.primary : theme.card};
   color: ${({ theme, $primary }) =>
-    $primary ? theme.button_text : theme.text_primary};
+    $primary ? (theme.mode === "dark" ? "#141413" : "#FFFFFF") : theme.text_primary};
   cursor: pointer;
+  transition: opacity 160ms var(--ease-out), border-color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+
+  &:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
 
   &:disabled {
     opacity: 0.45;
@@ -373,17 +431,22 @@ const StackCircuit = () => {
     <Wrap>
       <TopBar>
         <RoundPills role="tablist" aria-label="Architecture rounds">
-          {ROUNDS.map((r, idx) => (
-            <RoundBtn
-              key={r.id}
-              type="button"
-              $active={idx === roundIdx}
-              onClick={() => switchRound(idx)}
-            >
-              {r.plate}
-              {solvedIds.includes(r.id) ? " ✓" : ""}
-            </RoundBtn>
-          ))}
+          {ROUNDS.map((r, idx) => {
+            const solved = solvedIds.includes(r.id);
+            return (
+              <RoundBtn
+                key={r.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === roundIdx}
+                $active={idx === roundIdx}
+                onClick={() => switchRound(idx)}
+              >
+                {solved && <SolvedDot aria-label="Solved" />}
+                <span>{r.plate}</span>
+              </RoundBtn>
+            );
+          })}
         </RoundPills>
 
         <StatChip>
@@ -396,15 +459,13 @@ const StackCircuit = () => {
 
       <Board>
         <div>
-          <PlateMeta>
-            {round.plate} · System Design Challenge
-          </PlateMeta>
+          <PlateMeta>{round.plate} · System design challenge</PlateMeta>
           <RoundTitle>{round.title}</RoundTitle>
           <RoundPrompt>{round.prompt}</RoundPrompt>
         </div>
 
         <div>
-          <ZoneLabel>Active Pipeline (click a placed block to remove)</ZoneLabel>
+          <ZoneLabel>Active pipeline (select a placed block to remove)</ZoneLabel>
           <SlotRow>
             {round.steps.map((expected, idx) => {
               const item = placed[idx];
@@ -416,6 +477,7 @@ const StackCircuit = () => {
                 <Slot
                   key={`${round.id}-slot-${idx}`}
                   type="button"
+                  disabled={!item}
                   $filled={Boolean(item)}
                   $status={status}
                   onClick={() => item && handleRemove(idx)}
@@ -432,7 +494,7 @@ const StackCircuit = () => {
         </div>
 
         <div>
-          <ZoneLabel>Shuffled Modules (click to place next)</ZoneLabel>
+          <ZoneLabel>Shuffled modules (select to place next)</ZoneLabel>
           <PoolRow>
             {remaining.length > 0 ? (
               remaining.map((step) => (
@@ -446,23 +508,27 @@ const StackCircuit = () => {
                 </PoolCard>
               ))
             ) : (
-              <SlotHint>All modules placed — verify your pipeline.</SlotHint>
+              <SlotHint>All modules placed — verify the pipeline</SlotHint>
             )}
           </PoolRow>
         </div>
 
         {checked && (
-          <FeedbackBox $ok={isAllCorrect}>
-            <CheckCircleOutlineRounded style={{ fontSize: 18 }} />
+          <FeedbackBox $ok={isAllCorrect} role="status" aria-live="polite">
+            {isAllCorrect ? (
+              <CheckCircleOutlineRounded style={{ fontSize: 18 }} />
+            ) : (
+              <ErrorOutlineRounded style={{ fontSize: 18 }} />
+            )}
             <div>
               <strong>
                 {isAllCorrect
-                  ? "Pipeline verified! "
-                  : "Not quite — highlighted slots are out of order. "}
+                  ? "Pipeline verified. "
+                  : "Sequence mismatch. "}
               </strong>
               {isAllCorrect
                 ? round.note
-                : "Click a red block to pull it back out and try a different sequence."}
+                : "Select a highlighted block to pull it out and try a different order."}
             </div>
           </FeedbackBox>
         )}
@@ -478,7 +544,7 @@ const StackCircuit = () => {
             <RestartAltRounded style={{ fontSize: 16 }} /> Reset
           </Btn>
 
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <ActionGroup>
             {!isAllCorrect && (
               <Btn
                 type="button"
@@ -486,7 +552,7 @@ const StackCircuit = () => {
                 disabled={!allPlaced}
                 onClick={handleVerify}
               >
-                Verify Pipeline
+                Verify pipeline
               </Btn>
             )}
             {isAllCorrect && roundIdx < ROUNDS.length - 1 && (
@@ -495,15 +561,15 @@ const StackCircuit = () => {
                 $primary
                 onClick={() => switchRound(roundIdx + 1)}
               >
-                Next Plate <ArrowForwardRounded style={{ fontSize: 15 }} />
+                Next plate <ArrowForwardRounded style={{ fontSize: 16 }} />
               </Btn>
             )}
             {isAllCorrect && roundIdx === ROUNDS.length - 1 && (
               <Btn type="button" $primary onClick={() => switchRound(0)}>
-                <RefreshRounded style={{ fontSize: 15 }} /> Replay
+                <RefreshRounded style={{ fontSize: 16 }} /> Replay
               </Btn>
             )}
-          </div>
+          </ActionGroup>
         </Actions>
       </Board>
     </Wrap>

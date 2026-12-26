@@ -3,17 +3,18 @@ import styled from "styled-components";
 import { motion } from "framer-motion";
 import { skills } from "../../data/constants";
 import SectionHeader from "../SectionHeader";
+import { EASE_OUT } from "../../utils/motion";
 
 const Section = styled.section`
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 96px 24px 20px;
+  padding: 96px 24px 16px;
   display: flex;
   justify-content: center;
 
   @media (max-width: 768px) {
-    padding: 72px 20px 16px;
+    padding: 64px 20px 16px;
   }
 
   @media (max-width: 480px) {
@@ -23,104 +24,95 @@ const Section = styled.section`
 
 const Inner = styled.div`
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
 `;
 
-const Grid = styled.div`
+const Ledger = styled.div`
+  border-top: 1px solid ${({ theme }) => theme.border_strong};
+`;
+
+const Row = styled(motion.div)`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: minmax(0, 0.34fr) minmax(0, 0.66fr);
+  gap: 24px 48px;
+  padding: 32px 0;
+  border-bottom: 1px solid ${({ theme }) => theme.border};
+  align-items: start;
 
   @media (max-width: 820px) {
     grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 24px 0;
   }
 `;
 
-const SkillCard = styled(motion.div)`
-  background: ${({ theme }) => theme.card};
-  border: 1px solid ${({ theme }) => theme.border};
-  border-radius: 16px;
-  padding: 26px 24px;
-  transition: border-color 0.2s ease, transform 0.2s ease;
-
-  &:hover {
-    border-color: ${({ theme }) => theme.border_strong};
-    transform: translateY(-2px);
-  }
-
-  &:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  @media (max-width: 820px) {
-    &:last-child:nth-child(odd) {
-      grid-column: auto;
-    }
-  }
-
-  @media (max-width: 480px) {
-    padding: 20px 16px;
-  }
-`;
-
-const CardHeader = styled.div`
+const RowLead = styled.div`
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  padding-bottom: 14px;
-  margin-bottom: 18px;
-  border-bottom: 1px solid ${({ theme }) => theme.border};
+  gap: 16px;
 `;
 
-const CardTitle = styled.h3`
+const RowNum = styled.span`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.primary};
+`;
+
+const RowTitleWrap = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+const RowTitle = styled.h3`
   font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 500;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
   color: ${({ theme }) => theme.text_primary};
 
   @media (max-width: 480px) {
-    font-size: 20px;
+    font-size: 22px;
   }
 `;
 
-const CardCount = styled.span`
+const RowCount = styled.span`
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: ${({ theme }) => theme.text_muted};
 `;
 
-const PillList = styled.div`
+const ItemGrid = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-
-  @media (max-width: 480px) {
-    gap: 8px;
-  }
+  gap: 8px 12px;
 `;
 
-const Pill = styled.div`
+const SkillItem = styled.div`
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 13px;
-  border-radius: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
-  background: ${({ theme }) => theme.card_light};
-  font-size: 13.5px;
+  background: ${({ theme }) => theme.card};
+  font-size: 14px;
   color: ${({ theme }) => theme.text_primary};
-  transition: border-color 0.2s ease;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
+    background: ${({ theme }) => theme.card_light};
   }
 
   @media (max-width: 480px) {
-    padding: 7px 10px;
-    font-size: 12.5px;
-    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 13px;
   }
 `;
 
@@ -129,23 +121,26 @@ const IconImg = styled.img`
   height: 18px;
   object-fit: contain;
   flex-shrink: 0;
-  border-radius: 3px;
+  border-radius: 2px;
+  filter: ${({ theme, $invertDark }) =>
+    $invertDark && theme.mode === "dark" ? "invert(0.92)" : "none"};
 `;
 
 const SkillBadge = ({ item }) => {
   const [failed, setFailed] = useState(false);
   return (
-    <Pill>
+    <SkillItem>
       {item.image && !failed && (
         <IconImg
           src={item.image}
           alt=""
           loading="lazy"
+          $invertDark={item.invertDark}
           onError={() => setFailed(true)}
         />
       )}
       <span>{item.name}</span>
-    </Pill>
+    </SkillItem>
   );
 };
 
@@ -154,35 +149,40 @@ const Skills = () => {
     <Section id="Skills">
       <Inner>
         <SectionHeader
-          label="Technical Stack"
-          title="Skills & Tools"
-          subtitle="Technologies, frameworks, and platforms I use to build full-stack web apps, mobile apps, and cloud-ready systems."
+          index="01"
+          label="Technical stack"
+          title="Skills and tools"
+          subtitle="Technologies, frameworks, and tools used across my web, API, ML, and Android work"
         />
 
-        <Grid>
+        <Ledger>
           {skills.map((group, idx) => (
-            <SkillCard
+            <Row
               key={`skill-${idx}`}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: idx * 0.05 }}
+              transition={{ duration: 0.38, delay: idx * 0.04, ease: EASE_OUT }}
             >
-              <CardHeader>
-                <CardTitle>{group.title}</CardTitle>
-                <CardCount>{group.skills.length} items</CardCount>
-              </CardHeader>
-              <PillList>
+              <RowLead>
+                <RowNum>{String(idx + 1).padStart(2, "0")}</RowNum>
+                <RowTitleWrap>
+                  <RowTitle>{group.title}</RowTitle>
+                  <RowCount>{group.skills.length} tools</RowCount>
+                </RowTitleWrap>
+              </RowLead>
+
+              <ItemGrid>
                 {group.skills.map((item, itemIdx) => (
                   <SkillBadge
                     key={`skill-item-${idx}-${itemIdx}`}
                     item={item}
                   />
                 ))}
-              </PillList>
-            </SkillCard>
+              </ItemGrid>
+            </Row>
           ))}
-        </Grid>
+        </Ledger>
       </Inner>
     </Section>
   );

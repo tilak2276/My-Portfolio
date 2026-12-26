@@ -1,7 +1,10 @@
 import React, { useRef, useState } from "react";
 import styled from "styled-components";
+import { motion } from "framer-motion";
 import emailjs from "@emailjs/browser";
+import { EASE_OUT } from "../../utils/motion";
 import {
+  ArrowOutwardRounded,
   BusinessOutlined,
   CodeRounded,
   DescriptionRounded,
@@ -20,50 +23,50 @@ import SectionHeader from "../SectionHeader";
 const INQUIRY_TYPES = [
   {
     id: "career",
-    label: "Career / Hiring",
-    buttonLabel: "Send Career Inquiry",
+    label: "Career / hiring",
+    buttonLabel: "Send career inquiry",
     placeholder:
-      "Tell me about the role, team focus, tech stack, and timeline for hiring...",
+      "Role, team focus, tech stack, and hiring timeline",
     Icon: WorkOutlineRounded,
   },
   {
     id: "freelance",
-    label: "Freelance / Collab",
-    buttonLabel: "Send Freelance Inquiry",
+    label: "Freelance / collab",
+    buttonLabel: "Send freelance inquiry",
     placeholder:
-      "Share your project scope, goals, preferred timeline, and collaboration details...",
+      "Project scope, goals, preferred timeline, and collaboration details",
     Icon: CodeRounded,
   },
   {
     id: "student",
-    label: "Student / Network",
-    buttonLabel: "Send Network Note",
+    label: "Student / network",
+    buttonLabel: "Send network note",
     placeholder:
-      "Say hello! Tell me what you're working on or what you'd like to connect about...",
+      "What you are working on or what you would like to connect about",
     Icon: SchoolOutlined,
   },
   {
     id: "business",
-    label: "Business / Partner",
-    buttonLabel: "Send Business Inquiry",
+    label: "Business / partner",
+    buttonLabel: "Send business inquiry",
     placeholder:
-      "Outline the partnership idea, organization context, and how we can work together...",
+      "Partnership context, goals, and how we can work together",
     Icon: BusinessOutlined,
   },
   {
     id: "general",
-    label: "General Note",
-    buttonLabel: "Send General Note",
-    placeholder: "Write your message or question here...",
+    label: "General note",
+    buttonLabel: "Send note",
+    placeholder: "Message or question",
     Icon: HelpOutlineRounded,
   },
 ];
 
 const ROLE_PRESETS = [
-  "Recruiter / Talent Partner",
-  "Hiring Manager",
+  "Recruiter / Talent partner",
+  "Hiring manager",
   "Founder / CEO",
-  "Engineering Lead",
+  "Engineering lead",
   "Other",
 ];
 
@@ -73,68 +76,69 @@ const Section = styled.section`
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 96px 24px 80px;
+  padding: 80px 24px 80px;
   display: flex;
   justify-content: center;
 
   @media (max-width: 768px) {
-    padding: 72px 20px 60px;
+    padding: 64px 20px 64px;
   }
 
   @media (max-width: 480px) {
-    padding: 56px 16px 48px;
+    padding: 48px 16px 48px;
   }
 `;
 
 const Inner = styled.div`
   width: 100%;
-  max-width: 1180px;
+  max-width: 1200px;
 `;
 
 const Layout = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
-  gap: 28px;
+  gap: 24px;
   align-items: start;
 
   @media (max-width: 960px) {
     grid-template-columns: 1fr;
+    gap: 20px;
   }
 `;
 
-const InfoCard = styled.div`
+const InfoCard = styled(motion.div)`
   background: ${({ theme }) => theme.card};
   border: 1px solid ${({ theme }) => theme.border};
   border-radius: 16px;
-  padding: 28px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 
   @media (max-width: 600px) {
-    padding: 22px 18px;
+    padding: 20px 16px;
   }
 `;
 
 const InfoTitle = styled.h3`
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 400;
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.2;
 `;
 
 const InfoText = styled.p`
-  font-size: 14.5px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.65;
   color: ${({ theme }) => theme.text_secondary};
 `;
 
 const QuickLinks = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 8px;
+  gap: 8px;
+  padding-top: 16px;
   border-top: 1px solid ${({ theme }) => theme.border};
 `;
 
@@ -142,60 +146,63 @@ const QuickLink = styled.a`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding: 11px 14px;
-  border-radius: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
   background: ${({ theme }) => theme.card_light};
   color: ${({ theme }) => theme.text_primary};
   text-decoration: none;
   font-size: 14px;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out);
 
   span {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
-  em {
-    font-style: normal;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
+  > svg {
     color: ${({ theme }) => theme.text_muted};
+    flex-shrink: 0;
   }
 
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
     color: ${({ theme }) => theme.primary};
   }
+
+  &:hover > svg {
+    color: ${({ theme }) => theme.primary};
+  }
 `;
 
-const ContactForm = styled.form`
+const ContactForm = styled(motion.form)`
   background: ${({ theme }) => theme.card};
   border: 1px solid ${({ theme }) => theme.border};
   border-radius: 16px;
-  padding: 32px;
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
   gap: 20px;
 
   @media (max-width: 600px) {
-    padding: 22px 18px;
+    padding: 20px 16px;
   }
 `;
 
 const FormHeader = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 `;
 
 const FormHeading = styled.h3`
   font-family: var(--font-display);
-  font-size: clamp(24px, 5.5vw, 30px);
-  font-weight: 500;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 400;
   letter-spacing: -0.015em;
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.15;
@@ -223,19 +230,15 @@ const LabelRow = styled.div`
 
 const FieldLabel = styled.label`
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_secondary};
 
   span.req {
     color: ${({ theme }) => theme.primary};
-    margin-left: 3px;
+    margin-left: 4px;
   }
 
   span.opt {
-    text-transform: lowercase;
-    letter-spacing: 0.02em;
     color: ${({ theme }) => theme.text_muted};
     margin-left: 4px;
   }
@@ -243,15 +246,16 @@ const FieldLabel = styled.label`
 
 const CharCount = styled.span`
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: ${({ theme, $nearLimit }) =>
-    $nearLimit ? "#f87171" : theme.text_muted};
+    $nearLimit ? theme.negative : theme.text_muted};
 `;
 
 const InquiryGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 
   @media (max-width: 680px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -266,21 +270,22 @@ const InquiryOption = styled.button`
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 13px;
+  height: 40px;
+  padding: 0 12px;
   border-radius: 8px;
   border: 1px solid
-    ${({ theme, $active }) => ($active ? theme.primary : theme.border)};
+    ${({ theme, $active }) => ($active ? theme.primaryBorder : theme.border)};
   background: ${({ theme, $active }) =>
     $active ? theme.primarySoft : theme.bg};
   color: ${({ theme, $active }) =>
     $active ? theme.text_primary : theme.text_secondary};
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: ${({ $active }) => ($active ? 600 : 400)};
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: ${({ $active }) => ($active ? 500 : 400)};
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.18s ease, background-color 0.18s ease,
-    color 0.18s ease;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out), color 160ms var(--ease-out);
 
   svg {
     color: ${({ theme, $active }) =>
@@ -289,7 +294,7 @@ const InquiryOption = styled.button`
   }
 
   &:hover {
-    border-color: ${({ theme }) => theme.primaryBorder};
+    border-color: ${({ theme }) => theme.border_strong};
     color: ${({ theme }) => theme.text_primary};
   }
 `;
@@ -302,21 +307,22 @@ const RoleChipRow = styled.div`
 
 const RoleChip = styled.button`
   font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 6px 11px;
+  font-size: 12px;
+  height: 32px;
+  padding: 0 12px;
   border-radius: 6px;
   border: 1px solid
-    ${({ theme, $active }) => ($active ? theme.primary : theme.border)};
+    ${({ theme, $active }) => ($active ? theme.primaryBorder : theme.border)};
   background: ${({ theme, $active }) =>
     $active ? theme.primarySoft : theme.card_light};
   color: ${({ theme, $active }) =>
     $active ? theme.primary : theme.text_secondary};
   cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease,
-    background-color 0.18s ease;
+  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
 
   &:hover {
-    border-color: ${({ theme }) => theme.primaryBorder};
+    border-color: ${({ theme }) => theme.border_strong};
     color: ${({ theme }) => theme.text_primary};
   }
 `;
@@ -324,7 +330,7 @@ const RoleChip = styled.button`
 const FieldGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 
   @media (max-width: 580px) {
     grid-template-columns: 1fr;
@@ -333,6 +339,7 @@ const FieldGrid = styled.div`
 
 const Input = styled.input`
   width: 100%;
+  height: 44px;
   background: ${({ theme }) => theme.bg};
   border: 1px solid ${({ theme }) => theme.border};
   outline: none;
@@ -340,8 +347,8 @@ const Input = styled.input`
   font-size: 14px;
   color: ${({ theme }) => theme.text_primary};
   border-radius: 8px;
-  padding: 12px 14px;
-  transition: border-color 0.2s ease;
+  padding: 0 12px;
+  transition: border-color 160ms var(--ease-out);
 
   &::placeholder {
     color: ${({ theme }) => theme.text_muted};
@@ -366,10 +373,10 @@ const TextArea = styled.textarea`
   line-height: 1.6;
   color: ${({ theme }) => theme.text_primary};
   border-radius: 8px;
-  padding: 12px 14px;
+  padding: 12px;
   resize: vertical;
-  min-height: 132px;
-  transition: border-color 0.2s ease;
+  min-height: 128px;
+  transition: border-color 160ms var(--ease-out);
 
   &::placeholder {
     color: ${({ theme }) => theme.text_muted};
@@ -388,23 +395,23 @@ const FormFooter = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 16px;
   padding-top: 8px;
   flex-wrap: wrap;
 
   @media (max-width: 640px) {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
+    gap: 12px;
   }
 `;
 
 const PrivacyNote = styled.p`
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
   color: ${({ theme }) => theme.text_muted};
-  max-width: 310px;
+  max-width: 320px;
 
   @media (max-width: 640px) {
     max-width: none;
@@ -416,21 +423,25 @@ const SubmitButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 22px;
+  height: 44px;
+  padding: 0 20px;
   border-radius: 8px;
   border: none;
-  background: ${({ theme }) => theme.text_primary};
-  color: ${({ theme }) => theme.bg};
+  background: ${({ theme }) => theme.button};
+  color: ${({ theme }) => theme.button_text};
   font-family: var(--font-body);
-  font-size: 13.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: opacity 0.2s ease, transform 0.15s ease;
+  transition: opacity 160ms var(--ease-out), transform 120ms var(--ease-out);
 
   &:hover:not(:disabled) {
     opacity: 0.9;
-    transform: translateY(-1px);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   &:disabled {
@@ -447,14 +458,14 @@ const StatusMessage = styled.p`
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.5;
-  padding: 10px 14px;
+  padding: 12px;
   border-radius: 8px;
   border: 1px solid
-    ${({ $error }) =>
-      $error ? "rgba(248, 113, 113, 0.35)" : "rgba(74, 222, 128, 0.35)"};
-  background: ${({ $error }) =>
-    $error ? "rgba(248, 113, 113, 0.08)" : "rgba(74, 222, 128, 0.08)"};
-  color: ${({ $error }) => ($error ? "#f87171" : "#4ade80")};
+    ${({ theme, $error }) =>
+      $error ? theme.negative : theme.positive};
+  background: ${({ theme }) => theme.bg};
+  color: ${({ theme, $error }) =>
+    $error ? theme.negative : theme.positive};
 `;
 
 const Contact = () => {
@@ -505,7 +516,7 @@ const Contact = () => {
       () => {
         setStatus({
           error: false,
-          text: "Your inquiry has been sent successfully. I'll reply soon!",
+          text: "Inquiry sent. I will reply soon",
         });
         form.current.reset();
         setFullName("");
@@ -529,18 +540,23 @@ const Contact = () => {
     <Section id="Contact">
       <Inner>
         <SectionHeader
+          index="06"
           label="Communication"
-          title="Get in Touch"
-          subtitle="Open to full-stack engineering roles, Android development opportunities, internships, and interesting collaborations."
+          title="Get in touch"
+          subtitle="Open to software engineering, full-stack roles, internships, and collaborations"
         />
 
         <Layout>
-          <InfoCard>
-            <InfoTitle>Let’s build something meaningful.</InfoTitle>
+          <InfoCard
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.38, ease: EASE_OUT }}
+          >
+            <InfoTitle>Direct channels</InfoTitle>
             <InfoText>
-              Whether you have a role, a freelance project, or just want to
-              connect about software engineering, send a structured inquiry or
-              reach out through any channel below.
+              Send a structured inquiry with the form, or reach out through any
+              profile below.
             </InfoText>
 
             <QuickLinks>
@@ -552,7 +568,7 @@ const Contact = () => {
                 <span>
                   <GitHub style={{ fontSize: 18 }} /> GitHub
                 </span>
-                <em>↗</em>
+                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
               </QuickLink>
               <QuickLink
                 href={Bio.linkedin}
@@ -562,7 +578,7 @@ const Contact = () => {
                 <span>
                   <LinkedIn style={{ fontSize: 18 }} /> LinkedIn
                 </span>
-                <em>↗</em>
+                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
               </QuickLink>
               <QuickLink
                 href={Bio.twitter}
@@ -572,7 +588,7 @@ const Contact = () => {
                 <span>
                   <Twitter style={{ fontSize: 18 }} /> X / Twitter
                 </span>
-                <em>↗</em>
+                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
               </QuickLink>
               <QuickLink
                 href={Bio.insta}
@@ -582,7 +598,7 @@ const Contact = () => {
                 <span>
                   <Instagram style={{ fontSize: 18 }} /> Instagram
                 </span>
-                <em>↗</em>
+                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
               </QuickLink>
               <QuickLink
                 href={Bio.resume}
@@ -592,16 +608,23 @@ const Contact = () => {
                 <span>
                   <DescriptionRounded style={{ fontSize: 18 }} /> Resume
                 </span>
-                <em>↗</em>
+                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
               </QuickLink>
             </QuickLinks>
           </InfoCard>
 
-          <ContactForm ref={form} onSubmit={handleSubmit}>
+          <ContactForm
+            ref={form}
+            onSubmit={handleSubmit}
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.42, delay: 0.06, ease: EASE_OUT }}
+          >
             <FormHeader>
-              <FormHeading>Send a Direct Inquiry</FormHeading>
+              <FormHeading>Send an inquiry</FormHeading>
               <FormSubheading>
-                Delivered directly to {Bio.name.split(" ")[0]}’s primary inbox.
+                Delivered to {Bio.name.split(" ")[0]}’s inbox
               </FormSubheading>
             </FormHeader>
 
@@ -620,7 +643,7 @@ const Contact = () => {
 
             <FieldBlock>
               <FieldLabel as="div">
-                Inquiry Type<span className="req">*</span>
+                Inquiry type<span className="req">*</span>
               </FieldLabel>
               <InquiryGrid role="radiogroup" aria-label="Inquiry Type">
                 {INQUIRY_TYPES.map((item) => {
@@ -646,12 +669,12 @@ const Contact = () => {
             <FieldGrid>
               <FieldBlock>
                 <FieldLabel htmlFor="contact-name">
-                  Full Name<span className="req">*</span>
+                  Full name<span className="req">*</span>
                 </FieldLabel>
                 <Input
                   id="contact-name"
                   type="text"
-                  placeholder="e.g. Maya Chen"
+                  placeholder="Maya Chen"
                   name="from_name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -661,7 +684,7 @@ const Contact = () => {
 
               <FieldBlock>
                 <FieldLabel htmlFor="contact-email">
-                  Email Address<span className="req">*</span>
+                  Email address<span className="req">*</span>
                 </FieldLabel>
                 <Input
                   id="contact-email"
@@ -675,20 +698,20 @@ const Contact = () => {
 
             <FieldBlock>
               <FieldLabel htmlFor="contact-company">
-                Company / Organization
+                Company or organization
                 <span className="opt">(optional)</span>
               </FieldLabel>
               <Input
                 id="contact-company"
                 type="text"
-                placeholder="e.g. DeepMind, Microsoft, Startup"
+                placeholder="Company name"
                 name="company"
               />
             </FieldBlock>
 
             <FieldBlock>
               <FieldLabel htmlFor="contact-role">
-                Your Role / Title
+                Role or title
                 <span className="opt">(optional)</span>
               </FieldLabel>
               <RoleChipRow role="group" aria-label="Role presets">
@@ -706,7 +729,7 @@ const Contact = () => {
               <Input
                 id="contact-role"
                 type="text"
-                placeholder="Or type custom role title (e.g. Lead Engineer)..."
+                placeholder="Custom title"
                 name="role"
                 value={roleValue}
                 onChange={(e) => {
@@ -744,17 +767,22 @@ const Contact = () => {
             </FieldBlock>
 
             {status && (
-              <StatusMessage $error={status.error}>{status.text}</StatusMessage>
+              <StatusMessage
+                $error={status.error}
+                role="status"
+                aria-live="polite"
+              >
+                {status.text}
+              </StatusMessage>
             )}
 
             <FormFooter>
               <PrivacyNote>
-                Direct communication guarantee: your note is sent privately and
-                is never shared.
+                Sent privately and never shared
               </PrivacyNote>
               <SubmitButton type="submit" disabled={sending}>
                 <SendRounded style={{ fontSize: 16 }} />
-                {sending ? "Sending..." : activeInquiry.buttonLabel}
+                {sending ? "Sending" : activeInquiry.buttonLabel}
               </SubmitButton>
             </FormFooter>
           </ContactForm>

@@ -2,28 +2,25 @@ import React, { useEffect, useState } from "react";
 import styled from "styled-components";
 
 const SECTIONS = [
-  { id: "Skills", label: "Skills" },
-  { id: "Experience", label: "Experience" },
-  { id: "Projects", label: "Projects" },
-  { id: "Education", label: "Education" },
-  { id: "Playground", label: "Playground" },
-  { id: "Contact", label: "Contact" },
+  { id: "Skills", num: "01", label: "Skills" },
+  { id: "Experience", num: "02", label: "Experience" },
+  { id: "Projects", num: "03", label: "Projects" },
+  { id: "Education", num: "04", label: "Education" },
+  { id: "Playground", num: "05", label: "Playground" },
+  { id: "Contact", num: "06", label: "Contact" },
 ];
 
 const Rail = styled.aside`
   position: fixed;
-  right: 22px;
+  right: 24px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 40;
-  min-width: 152px;
-  background: ${({ theme }) => theme.bgNav};
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid ${({ theme }) => theme.border_strong};
-  border-radius: 6px;
-  padding: 12px 14px;
-  box-shadow: ${({ theme }) => theme.shadow};
+  width: 160px;
+  background: ${({ theme }) => theme.card};
+  border: 1px solid ${({ theme }) => theme.border};
+  border-radius: 12px;
+  padding: 12px;
 
   @media (max-width: 1540px) {
     display: none;
@@ -32,12 +29,11 @@ const Rail = styled.aside`
 
 const RailHeader = styled.div`
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 12px;
+  line-height: 16px;
   color: ${({ theme }) => theme.text_muted};
-  padding-bottom: 10px;
-  margin-bottom: 8px;
+  padding: 4px 8px 8px;
+  margin-bottom: 4px;
   border-bottom: 1px solid ${({ theme }) => theme.border};
 `;
 
@@ -45,38 +41,42 @@ const List = styled.ul`
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 `;
 
 const ItemLink = styled.a`
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   gap: 8px;
   text-decoration: none;
   color: ${({ theme, $active }) =>
-    $active ? theme.primary : theme.text_muted};
-  font-weight: ${({ $active }) => ($active ? 600 : 400)};
-  transition: color 0.18s ease;
+    $active ? theme.text_primary : theme.text_secondary};
+  background: ${({ theme, $active }) =>
+    $active ? theme.card_light : "transparent"};
+  font-weight: ${({ $active }) => ($active ? 500 : 400)};
+  transition: color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
   white-space: nowrap;
 
   &:hover {
-    color: ${({ theme, $active }) =>
-      $active ? theme.primary : theme.text_primary};
+    color: ${({ theme }) => theme.text_primary};
+    background: ${({ theme }) => theme.card_light};
   }
 `;
 
-const Dot = styled.span`
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+const Num = styled.span`
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme, $active }) =>
+    $active ? theme.primary : theme.text_muted};
+  width: 20px;
   flex-shrink: 0;
-  background: ${({ theme, $active }) =>
-    $active ? theme.primary : theme.text_muted + "66"};
-  box-shadow: ${({ theme, $active }) =>
-    $active ? `0 0 0 3px ${theme.primarySoft}` : "none"};
-  transition: background-color 0.18s ease, box-shadow 0.18s ease;
 `;
 
 const FloatingIndex = () => {
@@ -122,7 +122,7 @@ const FloatingIndex = () => {
           return (
             <li key={section.id}>
               <ItemLink href={`#${section.id}`} $active={isActive}>
-                <Dot $active={isActive} />
+                <Num $active={isActive}>{section.num}</Num>
                 <span>{section.label}</span>
               </ItemLink>
             </li>

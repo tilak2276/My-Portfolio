@@ -1,8 +1,7 @@
-import React from "react";
+import React, { Suspense, lazy, useMemo } from "react";
 import styled, { keyframes } from "styled-components";
-import { Bio } from "../../data/constants";
+import { Bio, skills } from "../../data/constants";
 import Typewriter from "typewriter-effect";
-import BoyAvatarCanvas from "../canvas/BoyAvatar";
 import { motion } from "framer-motion";
 import {
   ArrowForwardRounded,
@@ -12,110 +11,114 @@ import {
   LinkedIn,
   Twitter,
 } from "@mui/icons-material";
+import { EASE_OUT } from "../../utils/motion";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+
+const BoyAvatarCanvas = lazy(() => import("../canvas/BoyAvatar"));
+
+const marqueeScroll = keyframes`
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+`;
 
 const HeroSection = styled.section`
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 56px 24px 0;
+  padding: 36px 24px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 20px;
 
   @media (max-width: 768px) {
-    padding: 36px 20px 0;
+    padding: 24px 20px 16px;
   }
 
   @media (max-width: 480px) {
-    padding: 24px 16px 0;
+    padding: 20px 16px 12px;
   }
 `;
 
-const DossierFrame = styled.div`
+const DossierCard = styled(motion.div)`
   position: relative;
   width: 100%;
-  max-width: 1180px;
-  padding: 40px 36px 48px;
-  border: 1px solid ${({ theme }) => theme.border};
+  max-width: 1200px;
   border-radius: 20px;
+  border: 1px solid ${({ theme }) => theme.border_strong};
   background: ${({ theme }) =>
     theme.mode === "dark"
-      ? "rgba(27, 27, 25, 0.55)"
-      : "rgba(255, 255, 255, 0.72)"};
+      ? "rgba(27, 27, 25, 0.72)"
+      : "rgba(255, 255, 255, 0.84)"};
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 24px 40px 44px;
+  box-shadow: ${({ theme }) => theme.shadow};
+  overflow: hidden;
 
-  @media (max-width: 900px) {
-    padding: 28px 22px 34px;
+  @media (max-width: 960px) {
+    padding: 20px 28px 36px;
   }
 
-  @media (max-width: 480px) {
-    padding: 20px 16px 26px;
+  @media (max-width: 540px) {
+    padding: 16px 20px 28px;
     border-radius: 16px;
   }
 `;
 
-const FrameHeader = styled.div`
+const TopMeta = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 32px;
-  padding-bottom: 14px;
+  gap: 8px 16px;
+  padding-bottom: 16px;
+  margin-bottom: 40px;
   border-bottom: 1px solid ${({ theme }) => theme.border};
   font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
-  text-transform: uppercase;
   flex-wrap: wrap;
 
-  @media (max-width: 480px) {
-    font-size: 10.5px;
-    margin-bottom: 22px;
+  @media (max-width: 960px) {
+    margin-bottom: 28px;
   }
 `;
 
-const StatusPill = styled.span`
+const StatusText = styled.span`
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
   color: ${({ theme }) => theme.text_secondary};
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 
   &::before {
     content: "";
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.16);
+    background: ${({ theme }) => theme.positive};
+    box-shadow: ${({ theme }) =>
+      theme.mode === "dark"
+        ? "0 0 0 4px rgba(76, 195, 138, 0.18)"
+        : "0 0 0 4px rgba(22, 163, 74, 0.16)"};
+    flex-shrink: 0;
   }
 `;
 
 const HeroGrid = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 48px;
   align-items: center;
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     grid-template-columns: 1fr;
     gap: 36px;
-  }
-`;
-
-const LeftGridItem = styled(motion.div)`
-  min-width: 0;
-
-  @media (max-width: 900px) {
-    order: 2;
-  }
-`;
-
-const RightGridItem = styled(motion.div)`
-  min-width: 0;
-
-  @media (max-width: 900px) {
-    order: 1;
   }
 `;
 
@@ -123,79 +126,74 @@ const LeftColumn = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  min-width: 0;
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
+    order: 2;
     align-items: center;
     text-align: center;
   }
 `;
 
-const Eyebrow = styled.span`
+const Eyebrow = styled(motion.span)`
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: ${({ theme }) => theme.primary};
-  margin-bottom: 14px;
-
-  @media (max-width: 480px) {
-    font-size: 11px;
-  }
+  margin-bottom: 12px;
 `;
 
-const Title = styled.h1`
+const Title = styled(motion.h1)`
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(36px, 6vw, 68px);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+  font-size: clamp(46px, 6.6vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
   color: ${({ theme }) => theme.text_primary};
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 `;
 
-const RoleLine = styled.div`
+const RoleLine = styled(motion.div)`
   font-family: var(--font-mono);
-  font-size: clamp(13.5px, 1.8vw, 17px);
-  color: ${({ theme }) => theme.text_secondary};
+  font-size: clamp(16px, 1.7vw, 20px);
+  color: ${({ theme }) => theme.primary};
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 22px;
-  min-height: 28px;
+  margin-bottom: 24px;
+  min-height: 30px;
   max-width: 100%;
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     justify-content: center;
   }
 `;
 
-const RoleAccent = styled.span`
-  color: ${({ theme }) => theme.primary};
-  font-weight: 500;
+const RolePrompt = styled.span`
+  color: ${({ theme }) => theme.text_muted};
 `;
 
-const SubTitle = styled.p`
+const SubTitle = styled(motion.p)`
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.65;
   color: ${({ theme }) => theme.text_secondary};
-  max-width: 540px;
-  margin-bottom: 30px;
+  max-width: 512px;
+  margin-bottom: 32px;
 
   @media (max-width: 480px) {
-    font-size: 14.5px;
-    line-height: 1.65;
+    font-size: 15px;
     margin-bottom: 24px;
   }
 `;
 
-const ButtonRow = styled.div`
+const ButtonRow = styled(motion.div)`
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     justify-content: center;
   }
 
@@ -210,19 +208,24 @@ const PrimaryButton = styled.a`
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 22px;
-  border-radius: 10px;
-  background: ${({ theme }) => theme.button};
-  color: ${({ theme }) => theme.button_text};
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: ${({ theme }) => theme.primary};
+  color: ${({ theme }) => (theme.mode === "dark" ? "#141413" : "#FFFFFF")};
   font-family: var(--font-body);
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition: opacity 160ms var(--ease-out), transform 120ms var(--ease-out);
 
   &:hover {
-    transform: translateY(-2px);
     opacity: 0.92;
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 `;
 
@@ -231,297 +234,311 @@ const SecondaryButton = styled.a`
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 22px;
-  border-radius: 10px;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border_strong};
-  background: transparent;
+  background: ${({ theme }) => theme.bg};
   color: ${({ theme }) => theme.text_primary};
   font-family: var(--font-body);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+
+  svg {
+    transition: transform 160ms var(--ease-out);
+  }
 
   &:hover {
-    border-color: ${({ theme }) => theme.primary};
-    color: ${({ theme }) => theme.primary};
-    transform: translateY(-2px);
+    border-color: ${({ theme }) => theme.primaryBorder};
+    background: ${({ theme }) => theme.card_light};
+  }
+
+  &:hover svg {
+    transform: translateX(3px);
+  }
+
+  &:active {
+    transform: scale(0.98);
   }
 `;
 
-const SocialRow = styled.div`
+const SocialRow = styled(motion.div)`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 
-  @media (max-width: 900px) {
+  @media (max-width: 960px) {
     justify-content: center;
   }
 `;
 
 const SocialIconLink = styled.a`
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
+  background: ${({ theme }) => theme.bg};
   color: ${({ theme }) => theme.text_secondary};
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
 
   &:hover {
-    border-color: ${({ theme }) => theme.primary};
+    border-color: ${({ theme }) => theme.primaryBorder};
     color: ${({ theme }) => theme.primary};
-    transform: translateY(-2px);
+    background: ${({ theme }) => theme.card_light};
+  }
+
+  &:active {
+    transform: scale(0.97);
   }
 `;
 
-const RightColumn = styled.div`
+const RightColumn = styled(motion.div)`
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 12px;
+  min-width: 0;
+
+  @media (max-width: 960px) {
+    order: 1;
+  }
 `;
 
-const AvatarStage = styled.div`
-  width: min(380px, 100%);
+const AvatarOrbitFrame = styled.div`
+  position: relative;
+  width: clamp(276px, 34vw, 392px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 1px solid ${({ theme }) => theme.primaryBorder};
   background: ${({ theme }) =>
     theme.mode === "dark"
-      ? "radial-gradient(circle at 50% 42%, rgba(155, 122, 242, 0.22) 0%, rgba(27, 27, 25, 0.55) 62%, rgba(20, 20, 19, 0.2) 100%)"
-      : "radial-gradient(circle at 50% 42%, rgba(99, 56, 204, 0.14) 0%, rgba(242, 239, 232, 0.85) 66%, rgba(251, 249, 245, 0.4) 100%)"};
-  box-shadow: ${({ theme }) =>
-    theme.mode === "dark"
-      ? "0 0 60px rgba(155, 122, 242, 0.14)"
-      : "0 18px 48px rgba(24, 23, 21, 0.08)"};
+      ? "rgba(20, 20, 19, 0.55)"
+      : "rgba(245, 242, 235, 0.72)"};
   overflow: hidden;
+
+  @media (max-width: 480px) {
+    width: min(276px, 82vw);
+  }
+`;
+
+const AvatarFallback = styled.div`
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  @media (max-width: 900px) {
-    width: min(320px, 78vw);
-  }
-
-  @media (max-width: 480px) {
-    width: min(260px, 78vw);
-  }
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: ${({ theme }) => theme.text_muted};
 `;
 
-const FigureCaption = styled.span`
+const AvatarCaption = styled.span`
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
-  letter-spacing: 0.02em;
   text-align: center;
 `;
 
-const scrollLeft = keyframes`
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-`;
-
-const MarqueeOuter = styled.div`
+const TickerOuter = styled.div`
   width: 100%;
-  max-width: 1180px;
-  margin-top: 22px;
-  overflow: hidden;
-  border: 1px solid ${({ theme }) => theme.border};
+  max-width: 1200px;
   border-radius: 12px;
-  background: ${({ theme }) => theme.card};
-  padding: 13px 0;
+  border: 1px solid ${({ theme }) => theme.border};
+  background: ${({ theme }) =>
+    theme.mode === "dark"
+      ? "rgba(27, 27, 25, 0.64)"
+      : "rgba(255, 255, 255, 0.72)"};
+  overflow: hidden;
+  padding: 12px 0;
   mask-image: linear-gradient(
     to right,
-    transparent,
-    black 8%,
-    black 92%,
-    transparent
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
   );
   -webkit-mask-image: linear-gradient(
     to right,
-    transparent,
-    black 8%,
-    black 92%,
-    transparent
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
   );
 
-  @media (max-width: 480px) {
-    padding: 10px 0;
-    margin-top: 16px;
-  }
-`;
-
-const MarqueeTrack = styled.div`
-  display: flex;
-  width: max-content;
-  animation: ${scrollLeft} 32s linear infinite;
-
-  &:hover {
+  &:hover > div {
     animation-play-state: paused;
   }
 `;
 
-const MarqueeItem = styled.span`
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: ${({ theme }) => theme.text_secondary};
-  padding: 0 22px;
-  white-space: nowrap;
-  display: inline-flex;
+const TickerTrack = styled.div`
+  display: flex;
+  width: max-content;
   align-items: center;
-  gap: 22px;
+  animation: ${marqueeScroll} 36s linear infinite;
 
-  &::after {
-    content: "•";
-    color: ${({ theme }) => theme.primary};
-    font-size: 11px;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 11.5px;
-    padding: 0 14px;
-    gap: 14px;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+    padding: 0 16px;
   }
 `;
 
-const MARQUEE_STACK = [
-  "React",
-  "Next.js",
-  "Node.js",
-  "Express.js",
-  "Python",
-  "Django",
-  "Java",
-  "Kotlin",
-  "Jetpack Compose",
-  "PostgreSQL",
-  "MongoDB",
-  "Firebase",
-  "Docker",
-  "Kubernetes",
-  "AWS",
-  "Figma",
-];
+const TickerItem = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding-right: 24px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: ${({ theme }) => theme.text_secondary};
+  white-space: nowrap;
+
+  &::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: ${({ theme }) => theme.primary};
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+`;
+
+const stagger = (delay) => ({
+  initial: { opacity: 0, y: 12 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.4, delay, ease: EASE_OUT },
+});
 
 const Hero = () => {
+  const prefersReducedMotion = usePrefersReducedMotion();
+
+  const techList = useMemo(() => {
+    const names = skills.flatMap((group) => group.skills.map((s) => s.name));
+    return prefersReducedMotion ? names : [...names, ...names];
+  }, [prefersReducedMotion]);
+
   return (
     <HeroSection id="About">
-      <DossierFrame>
-        <FrameHeader>
-          <span>Portfolio Dossier</span>
-          <StatusPill>Open to Opportunities · B.Tech CSE</StatusPill>
-        </FrameHeader>
+      <DossierCard
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.46, ease: EASE_OUT }}
+      >
+        <TopMeta>
+          <span>00 / Portfolio dossier</span>
+          <StatusText>Open to opportunities</StatusText>
+        </TopMeta>
 
         <HeroGrid>
-          <LeftGridItem
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-          >
-            <LeftColumn>
-              <Eyebrow>Bhubaneswar, India · Developer & Designer</Eyebrow>
-              <Title>{Bio.name}</Title>
-              <RoleLine>
-                <span>&gt;</span>
-                <RoleAccent>
-                  <Typewriter
-                    options={{
-                      strings: Bio.roles,
-                      autoStart: true,
-                      loop: true,
-                      delay: 55,
-                      deleteSpeed: 30,
-                    }}
-                  />
-                </RoleAccent>
-              </RoleLine>
-              <SubTitle>{Bio.description}</SubTitle>
+          <LeftColumn>
+            <Eyebrow {...stagger(0.06)}>Developer &amp; Designer</Eyebrow>
+            <Title {...stagger(0.1)}>{Bio.name}</Title>
+            <RoleLine {...stagger(0.16)}>
+              <RolePrompt aria-hidden="true">&gt;</RolePrompt>
+              {prefersReducedMotion ? (
+                <span>{Bio.roles[0]}</span>
+              ) : (
+                <Typewriter
+                  options={{
+                    strings: Bio.roles,
+                    autoStart: true,
+                    loop: true,
+                    delay: 55,
+                    deleteSpeed: 30,
+                  }}
+                />
+              )}
+            </RoleLine>
+            <SubTitle {...stagger(0.2)}>{Bio.description}</SubTitle>
 
-              <ButtonRow>
-                <PrimaryButton
-                  href={Bio.resume}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <DescriptionRounded style={{ fontSize: 18 }} />
-                  View Resume
-                </PrimaryButton>
-                <SecondaryButton href="#Contact">
-                  Get in Touch
-                  <ArrowForwardRounded style={{ fontSize: 18 }} />
-                </SecondaryButton>
-              </ButtonRow>
+            <ButtonRow {...stagger(0.24)}>
+              <PrimaryButton
+                href={Bio.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <DescriptionRounded style={{ fontSize: 18 }} />
+                View resume
+              </PrimaryButton>
+              <SecondaryButton href="#Contact">
+                Get in touch
+                <ArrowForwardRounded style={{ fontSize: 18 }} />
+              </SecondaryButton>
+            </ButtonRow>
 
-              <SocialRow>
-                <SocialIconLink
-                  href={Bio.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub"
-                >
-                  <GitHub style={{ fontSize: 18 }} />
-                </SocialIconLink>
-                <SocialIconLink
-                  href={Bio.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn"
-                >
-                  <LinkedIn style={{ fontSize: 18 }} />
-                </SocialIconLink>
-                <SocialIconLink
-                  href={Bio.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Twitter"
-                >
-                  <Twitter style={{ fontSize: 18 }} />
-                </SocialIconLink>
-                <SocialIconLink
-                  href={Bio.insta}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram"
-                >
-                  <Instagram style={{ fontSize: 18 }} />
-                </SocialIconLink>
-              </SocialRow>
-            </LeftColumn>
-          </LeftGridItem>
+            <SocialRow {...stagger(0.28)}>
+              <SocialIconLink
+                href={Bio.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+              >
+                <GitHub style={{ fontSize: 18 }} />
+              </SocialIconLink>
+              <SocialIconLink
+                href={Bio.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+              >
+                <LinkedIn style={{ fontSize: 18 }} />
+              </SocialIconLink>
+              <SocialIconLink
+                href={Bio.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Twitter"
+              >
+                <Twitter style={{ fontSize: 18 }} />
+              </SocialIconLink>
+              <SocialIconLink
+                href={Bio.insta}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+              >
+                <Instagram style={{ fontSize: 18 }} />
+              </SocialIconLink>
+            </SocialRow>
+          </LeftColumn>
 
-          <RightGridItem
-            initial={{ opacity: 0, scale: 0.96 }}
+          <RightColumn
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+            transition={{ duration: 0.5, delay: 0.14, ease: EASE_OUT }}
           >
-            <RightColumn>
-              <AvatarStage>
+            <AvatarOrbitFrame>
+              <Suspense
+                fallback={<AvatarFallback>Loading 3D avatar</AvatarFallback>}
+              >
                 <BoyAvatarCanvas />
-              </AvatarStage>
-              <FigureCaption>
-                Interactive 3D Avatar · Drag to rotate
-              </FigureCaption>
-            </RightColumn>
-          </RightGridItem>
+              </Suspense>
+            </AvatarOrbitFrame>
+            <AvatarCaption>Interactive 3D avatar · Drag to rotate</AvatarCaption>
+          </RightColumn>
         </HeroGrid>
-      </DossierFrame>
+      </DossierCard>
 
-      <MarqueeOuter aria-label="Core technologies">
-        <MarqueeTrack>
-          {[...MARQUEE_STACK, ...MARQUEE_STACK].map((item, idx) => (
-            <MarqueeItem key={`marquee-${idx}`}>{item}</MarqueeItem>
+      <TickerOuter aria-label="Technologies used">
+        <TickerTrack>
+          {techList.map((name, idx) => (
+            <TickerItem key={`${name}-${idx}`}>{name}</TickerItem>
           ))}
-        </MarqueeTrack>
-      </MarqueeOuter>
+        </TickerTrack>
+      </TickerOuter>
     </HeroSection>
   );
 };

@@ -1,70 +1,54 @@
-export const transition = { type: "spring", duration: 0.8 };
+export const EASE_OUT = [0.22, 1, 0.36, 1];
+
+export const transition = {
+  duration: 0.4,
+  ease: EASE_OUT,
+};
 
 export const slideAnimation = (direction) => {
   return {
     initial: {
-      x: direction === "left" ? -100 : direction === "right" ? 100 : 0,
-      y: direction === "up" ? 100 : direction === "down" ? -100 : 0,
+      x: direction === "left" ? -12 : direction === "right" ? 12 : 0,
+      y: direction === "up" ? 12 : direction === "down" ? -12 : 0,
       opacity: 0,
-      transition: { ...transition, delay: 0.5 },
     },
     animate: {
       x: 0,
       y: 0,
       opacity: 1,
-      transition: { ...transition, delay: 0 },
+      transition,
     },
     exit: {
-      x: direction === "left" ? -100 : direction === "right" ? 100 : 0,
-      y: direction === "up" ? 100 : direction === "down" ? -100 : 0,
-      transition: { ...transition, delay: 0 },
+      opacity: 0,
+      transition: { duration: 0.2, ease: EASE_OUT },
     },
   };
 };
 
 export const fadeAnimation = {
-  initial: {
-    opacity: 0,
-    transition: { ...transition, delay: 0.5 },
-  },
-  animate: {
-    opacity: 1,
-    transition: { ...transition, delay: 0 },
-  },
-  exit: {
-    opacity: 0,
-    transition: { ...transition, delay: 0 },
-  },
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: EASE_OUT } },
 };
 
 export const headTextAnimation = {
-  initial: { x: 100, opacity: 0 },
-  animate: { x: 0, opacity: 1 },
-  transition: {
-    type: "spring",
-    damping: 5,
-    stiffness: 40,
-    restDelta: 0.001,
-    duration: 0.3,
-  },
+  initial: { y: 8, opacity: 0 },
+  animate: { y: 0, opacity: 1 },
+  transition,
 };
 
 export const headContentAnimation = {
-  initial: { y: 100, opacity: 0 },
+  initial: { y: 10, opacity: 0 },
   animate: { y: 0, opacity: 1 },
   transition: {
-    type: "spring",
-    damping: 7,
-    stiffness: 30,
-    restDelta: 0.001,
-    duration: 0.6,
-    delay: 0.2,
-    delayChildren: 0.2,
+    duration: 0.4,
+    delay: 0.06,
+    ease: EASE_OUT,
   },
 };
 
 export const headContainerAnimation = {
-  initial: { x: -100, opacity: 0, transition: { ...transition, delay: 0.5 } },
-  animate: { x: 0, opacity: 1, transition: { ...transition, delay: 0 } },
-  exit: { x: -100, opacity: 0, transition: { ...transition, delay: 0 } },
+  initial: { y: 8, opacity: 0 },
+  animate: { y: 0, opacity: 1, transition },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: EASE_OUT } },
 };
