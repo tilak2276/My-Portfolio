@@ -86,6 +86,35 @@ html[data-theme="light"] ::selection {
   background: rgba(130, 126, 118, 0.7);
 }
 
+html.theme-wiping,
+html.theme-wiping * {
+  transition: none !important;
+}
+
+@keyframes theme-wipe-reveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%));
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-wipe-reveal 520ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { MotionConfig } from "framer-motion";
 import styled, { ThemeProvider } from "styled-components";
 import { darkTheme, lightTheme } from "./utils/Themes";
@@ -58,8 +59,54 @@ function App() {
 
   const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const handleToggleTheme = useCallback(() => {
-    setIsDark((prev) => !prev);
+  const handleToggleTheme = useCallback((event) => {
+    const applyNext = () => {
+      setIsDark((prev) => {
+        const next = !prev;
+        document.documentElement.setAttribute(
+          "data-theme",
+          next ? "dark" : "light"
+        );
+        return next;
+      });
+    };
+
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (
+      reducedMotion ||
+      typeof document === "undefined" ||
+      typeof document.startViewTransition !== "function"
+    ) {
+      applyNext();
+      return;
+    }
+
+    const rect =
+      event && event.currentTarget && event.currentTarget.getBoundingClientRect
+        ? event.currentTarget.getBoundingClientRect()
+        : null;
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+    const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const root = document.documentElement;
+    root.style.setProperty("--vt-x", `${x}px`);
+    root.style.setProperty("--vt-y", `${y}px`);
+    root.style.setProperty("--vt-r", `${maxRadius}px`);
+    root.classList.add("theme-wiping");
+
+    const cleanup = () => root.classList.remove("theme-wiping");
+    const transition = document.startViewTransition(() => {
+      flushSync(applyNext);
+    });
+    transition.finished.then(cleanup, cleanup);
   }, []);
 
   const handleOpenPalette = useCallback(() => {
