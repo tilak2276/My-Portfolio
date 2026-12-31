@@ -176,7 +176,7 @@ const Particles = () => {
       const cy = height * 0.5;
       const warpLineRgb = "214, 224, 255";
 
-      if (warpIntensity > 0.03 && !reducedMotion) {
+      if (warpIntensity > 0.04 && !reducedMotion) {
         const vig = ctx.createRadialGradient(
           cx,
           cy,
@@ -188,7 +188,7 @@ const Particles = () => {
         vig.addColorStop(0, "rgba(155, 122, 242, 0)");
         vig.addColorStop(
           1,
-          `rgba(120, 148, 255, ${(0.12 * warpIntensity).toFixed(3)})`
+          `rgba(120, 148, 255, ${(0.06 * warpIntensity).toFixed(3)})`
         );
         ctx.globalAlpha = 1;
         ctx.fillStyle = vig;
@@ -234,16 +234,16 @@ const Particles = () => {
           ? 1
           : 0.7 + Math.sin(p.twinklePhase) * 0.3;
 
-        if (warpIntensity > 0.025 && !reducedMotion) {
+        if (warpIntensity > 0.03 && !reducedMotion) {
           const rx = p.x - cx;
           const ry = drawY - cy;
           const dist = Math.hypot(rx, ry) || 1;
           const streakLen =
-            (14 + (dist / Math.max(width, height)) * 145 + p.r * 24) *
+            (8 + (dist / Math.max(width, height)) * 72 + p.r * 12) *
             warpIntensity;
-          ctx.globalAlpha = Math.min(1, p.alpha * twinkle + warpIntensity * 0.52);
+          ctx.globalAlpha = Math.min(0.85, p.alpha * twinkle + warpIntensity * 0.24);
           ctx.strokeStyle = `rgb(${warpLineRgb})`;
-          ctx.lineWidth = Math.max(0.9, p.r * (0.8 + warpIntensity * 0.6));
+          ctx.lineWidth = Math.max(0.75, p.r * (0.7 + warpIntensity * 0.3));
           ctx.beginPath();
           ctx.moveTo(p.x, drawY);
           ctx.lineTo(p.x + (rx / dist) * streakLen, drawY + (ry / dist) * streakLen);
@@ -469,26 +469,26 @@ const Particles = () => {
         }
       }
 
-      // Crisp breeze/wind ribbons sweeping across on fast scroll or satellite launch
-      if (warpIntensity > 0.03 && !reducedMotion) {
+      // Subtle breeze/wind ribbons sweeping across on fast scroll or plane/satellite jump
+      if (warpIntensity > 0.04 && !reducedMotion) {
         ctx.lineCap = "round";
         for (let i = 0; i < windLines.length; i += 1) {
           const w = windLines[i];
           if (step) {
-            w.x += (280 + 920 * warpIntensity) * w.speedMul * dt;
+            w.x += (180 + 520 * warpIntensity) * w.speedMul * dt;
             if (w.x - w.len > width) {
               w.x = -w.len - Math.random() * 140;
               w.y = Math.random() * height;
             }
           }
-          const len = w.len * (0.65 + warpIntensity * 0.9);
+          const len = w.len * (0.5 + warpIntensity * 0.55);
           const grad = ctx.createLinearGradient(w.x - len, w.y, w.x, w.y);
           grad.addColorStop(0, "rgba(2, 132, 199, 0)");
-          grad.addColorStop(0.55, `rgba(2, 132, 199, ${(0.22 * warpIntensity).toFixed(3)})`);
-          grad.addColorStop(1, `rgba(255, 255, 255, ${(0.55 * warpIntensity).toFixed(3)})`);
+          grad.addColorStop(0.55, `rgba(2, 132, 199, ${(0.13 * warpIntensity).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(255, 255, 255, ${(0.32 * warpIntensity).toFixed(3)})`);
           ctx.globalAlpha = 1;
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           ctx.moveTo(w.x - len, w.y + len * 0.06);
           ctx.lineTo(w.x, w.y);
@@ -507,13 +507,13 @@ const Particles = () => {
       const scrollSpeed = step && dt > 0 ? scrollDelta / dt : 0;
       const scrollTarget = reducedMotion
         ? 0
-        : Math.min(Math.max((scrollSpeed - 180) / 1800, 0), 1);
+        : Math.min(Math.max((scrollSpeed - 420) / 2800, 0), 0.45);
       const manualTarget =
         !reducedMotion && now < manualWarpUntil ? manualWarpStrength : 0;
       const targetWarp = Math.max(scrollTarget, manualTarget);
 
       if (targetWarp > warpIntensity) {
-        warpIntensity += (targetWarp - warpIntensity) * Math.min(dt * 12, 1);
+        warpIntensity += (targetWarp - warpIntensity) * Math.min(dt * 7, 1);
       } else {
         warpIntensity += (targetWarp - warpIntensity) * Math.min(dt * 3.5, 1);
         if (warpIntensity < 0.004) warpIntensity = 0;
