@@ -16,7 +16,7 @@ const Rail = styled.aside`
   border-radius: 12px;
   padding: 12px;
 
-  @media (max-width: 1540px) {
+  @media (max-width: 1540px), (max-height: 700px) {
     display: none;
   }
 `;
@@ -76,13 +76,13 @@ const Num = styled.span`
 const FloatingIndex = () => {
   const [visible, setVisible] = useState(() =>
     typeof window !== "undefined" && window.matchMedia
-      ? window.matchMedia("(min-width: 1541px)").matches
+      ? window.matchMedia("(min-width: 1541px) and (min-height: 701px)").matches
       : true
   );
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
-    const mq = window.matchMedia("(min-width: 1541px)");
+    const mq = window.matchMedia("(min-width: 1541px) and (min-height: 701px)");
     const onChange = (e) => setVisible(e.matches);
     setVisible(mq.matches);
     if (mq.addEventListener) {

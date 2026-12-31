@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
-import styled, { useTheme } from "styled-components";
+import styled from "styled-components";
 import { Bio } from "../data/constants";
+import { NAV_SECTIONS, useActiveSection } from "../hooks/useActiveSection";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import {
   CloseRounded,
   DarkModeRounded,
@@ -8,6 +10,13 @@ import {
   MenuRounded,
   SearchRounded,
 } from "@mui/icons-material";
+
+const isMacPlatform = () => {
+  if (typeof navigator === "undefined") return false;
+  const platform =
+    navigator.userAgentData?.platform || navigator.platform || "";
+  return /mac|iphone|ipad|ipod/i.test(platform);
+};
 
 const SkipLink = styled.a`
   position: fixed;
@@ -117,11 +126,26 @@ const NavItems = styled.nav`
 const NavLink = styled.a`
   font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 400;
-  color: ${({ theme }) => theme.text_secondary};
+  font-weight: ${({ $active }) => ($active ? 500 : 400)};
+  color: ${({ theme, $active }) =>
+    $active ? theme.text_primary : theme.text_secondary};
   text-decoration: none;
+  position: relative;
   transition: color 160ms var(--ease-out);
   white-space: nowrap;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1.5px;
+    background: ${({ theme }) => theme.primary};
+    transform: scaleX(${({ $active }) => ($active ? 1 : 0)});
+    transform-origin: left;
+    transition: transform 180ms var(--ease-out);
+  }
 
   &:hover {
     color: ${({ theme }) => theme.text_primary};
@@ -159,7 +183,8 @@ const CmdButton = styled.button`
 
   @media screen and (max-width: 600px) {
     padding: 0;
-    width: 36px;
+    width: 44px;
+    height: 44px;
     justify-content: center;
 
     span {
@@ -192,6 +217,11 @@ const ThemeToggle = styled.button`
   &:active {
     transform: scale(0.97);
   }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    width: 44px;
+    height: 44px;
+  }
 `;
 
 const GithubButton = styled.a`
@@ -199,9 +229,13 @@ const GithubButton = styled.a`
   font-size: 14px;
   font-weight: 500;
   height: 36px;
-  border: 1px solid ${({ theme }) => theme.border_strong};
-  color: ${({ theme }) => theme.text_primary};
-  background: ${({ theme }) => theme.card};
+  border: 1px solid
+    ${({ theme, $primary }) =>
+      $primary ? theme.button : theme.border_strong};
+  color: ${({ theme, $primary }) =>
+    $primary ? theme.button_text : theme.text_primary};
+  background: ${({ theme, $primary }) =>
+    $primary ? theme.button : theme.card};
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -210,11 +244,15 @@ const GithubButton = styled.a`
   text-decoration: none;
   white-space: nowrap;
   transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    background-color 160ms var(--ease-out), opacity 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
 
   &:hover {
-    border-color: ${({ theme }) => theme.primaryBorder};
-    background: ${({ theme }) => theme.card_light};
+    border-color: ${({ theme, $primary }) =>
+      $primary ? theme.button : theme.primaryBorder};
+    background: ${({ theme, $primary }) =>
+      $primary ? theme.button : theme.card_light};
+    opacity: ${({ $primary }) => ($primary ? 0.9 : 1)};
   }
 
   &:active {
@@ -227,8 +265,8 @@ const GithubButton = styled.a`
 `;
 
 const MobileIcon = styled.button`
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
   background: ${({ theme }) => theme.card};
@@ -302,7 +340,13 @@ const NAV_LINKS = [
 
 const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const theme = useTheme();
+  const reducedMotion = usePrefersReducedMotion();
+  const activeId = useActiveSection({
+    sections: NAV_SECTIONS,
+    offsetRatio: 0.35,
+  });
+  const shortcutLabel = isMacPlatform() ? "⌘K" : "Ctrl K";
+  const shortcutAria = isMacPlatform() ? "Command+K" : "Ctrl+K";
 
   useEffect(() => {
     const handleResize = () => {
@@ -328,7 +372,10 @@ const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
             href="#About"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: "smooth" });
+              window.scrollTo({
+                top: 0,
+                behavior: reducedMotion ? "auto" : "smooth",
+              });
             }}
           >
             <LogoMark aria-hidden="true" />
@@ -336,11 +383,19 @@ const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
           </NavLogo>
 
           <NavItems aria-label="Primary">
-            {NAV_LINKS.map((item) => (
-              <NavLink key={item.href} href={item.href}>
-                {item.label}
-              </NavLink>
-            ))}
+            {NAV_LINKS.map((item) => {
+              const isActive = item.href === `#${activeId}`;
+              return (
+                <NavLink
+                  key={item.href}
+                  href={item.href}
+                  $active={isActive}
+                  aria-current={isActive ? "location" : undefined}
+                >
+                  {item.label}
+                </NavLink>
+              );
+            })}
           </NavItems>
 
           <RightActions>
@@ -348,11 +403,11 @@ const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
               <CmdButton
                 type="button"
                 onClick={onOpenPalette}
-                aria-label="Open quick search (Ctrl+K)"
-                title="Quick jump (Ctrl+K)"
+                aria-label={`Open quick search (${shortcutAria})`}
+                title={`Quick jump (${shortcutAria})`}
               >
-                <SearchRounded style={{ fontSize: 16 }} />
-                <span>Ctrl K</span>
+                <SearchRounded style={{ fontSize: 16 }} aria-hidden="true" />
+                <span>{shortcutLabel}</span>
               </CmdButton>
             )}
 
@@ -396,24 +451,26 @@ const Navbar = ({ isDark, onToggleTheme, onOpenPalette }) => {
       </Nav>
 
       <MobileMenu $isOpen={isOpen} aria-hidden={!isOpen}>
-        {NAV_LINKS.map((item) => (
-          <NavLink
-            key={`mobile-${item.href}`}
-            href={item.href}
-            onClick={() => setIsOpen(false)}
-          >
-            {item.label}
-          </NavLink>
-        ))}
+        {NAV_LINKS.map((item) => {
+          const isActive = item.href === `#${activeId}`;
+          return (
+            <NavLink
+              key={`mobile-${item.href}`}
+              href={item.href}
+              $active={isActive}
+              aria-current={isActive ? "location" : undefined}
+              onClick={() => setIsOpen(false)}
+            >
+              {item.label}
+            </NavLink>
+          );
+        })}
         <GithubButton
           href={Bio.github}
           target="_blank"
           rel="noopener noreferrer"
-          style={{
-            background: theme.button,
-            color: theme.button_text,
-            borderColor: theme.button,
-          }}
+          $primary
+          onClick={() => setIsOpen(false)}
         >
           GitHub profile
         </GithubButton>

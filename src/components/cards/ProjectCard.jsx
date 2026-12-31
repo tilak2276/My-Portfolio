@@ -55,6 +55,11 @@ const Card = styled(motion.article)`
   &:hover [data-card-arrow] {
     transform: translateX(3px);
   }
+
+  &:has(:focus-visible) {
+    outline: 2px solid ${({ theme }) => theme.primary};
+    outline-offset: 2px;
+  }
 `;
 
 const MediaWrap = styled.div`
@@ -309,22 +314,31 @@ const ProjectCard = ({ project, onSelect }) => {
         </MetaRow>
 
         <Title>
-          <CardTrigger type="button" onClick={() => onSelect(project)}>
+          <CardTrigger
+            type="button"
+            aria-label={`Inspect ${project.title} case study`}
+            onClick={() => onSelect(project)}
+          >
             {project.title}
           </CardTrigger>
         </Title>
         <Description>{project.description}</Description>
 
         {flowTags.length > 0 && (
-          <FlowStrip aria-label="Technology flow">
+          <FlowStrip aria-label="Key technologies">
             {flowTags.map((tag, idx) => (
               <React.Fragment key={`${project.id}-flow-${idx}`}>
                 <FlowNode>{tag}</FlowNode>
                 {idx < flowTags.length - 1 && (
-                  <FlowArrow aria-hidden="true">→</FlowArrow>
+                  <FlowArrow aria-hidden="true">·</FlowArrow>
                 )}
               </React.Fragment>
             ))}
+            {extraCount > 0 && (
+              <FlowArrow aria-label={`${extraCount} more technologies`}>
+                +{extraCount}
+              </FlowArrow>
+            )}
           </FlowStrip>
         )}
 
@@ -352,11 +366,7 @@ const ProjectCard = ({ project, onSelect }) => {
                 Live
               </ExtLink>
             )}
-            {!project.github && !project.webapp && (
-              <span>
-                {extraCount > 0 ? `+${extraCount} more` : "Details"}
-              </span>
-            )}
+            {!project.github && !project.webapp && <span>Details</span>}
           </FooterLinks>
           <InspectLink>
             Inspect{" "}

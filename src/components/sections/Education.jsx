@@ -109,26 +109,30 @@ const PlanetCaption = styled.span`
 const CreditTrigger = styled.button`
   background: none;
   border: none;
-  padding: 0;
+  padding: 6px 0;
+  min-height: 32px;
   width: fit-content;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
-  opacity: 0.85;
-  transition: color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+  transition: color 160ms var(--ease-out);
 
   &:hover {
     color: ${({ theme }) => theme.primary};
-    opacity: 1;
+  }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    min-height: 44px;
+    padding: 10px 0;
   }
 `;
 
 const CreditPanel = styled.p`
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: ${({ theme }) => theme.text_muted};
   padding: 8px 12px;
@@ -151,7 +155,7 @@ const MotionToggle = styled.button`
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 32px;
+  min-height: 36px;
   padding: 0 12px;
   border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
@@ -167,6 +171,10 @@ const MotionToggle = styled.button`
     border-color: ${({ theme }) => theme.border_strong};
     color: ${({ theme }) => theme.text_primary};
   }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    min-height: 44px;
+  }
 `;
 
 const Education = () => {
@@ -174,9 +182,18 @@ const Education = () => {
     rootMargin: "320px 0px",
     once: true,
   });
+  const [activeRef, globeInView] = useInView({
+    rootMargin: "0px",
+    once: false,
+  });
   const prefersReducedMotion = usePrefersReducedMotion();
   const [paused, setPaused] = useState(false);
   const [showCredit, setShowCredit] = useState(false);
+
+  const setColumnRef = (node) => {
+    stageRef.current = node;
+    activeRef.current = node;
+  };
 
   return (
     <Section id="Education">
@@ -201,13 +218,13 @@ const Education = () => {
             </TimelineRail>
           </Ledger>
 
-          <PlanetColumn ref={stageRef}>
+          <PlanetColumn ref={setColumnRef}>
             <PlanetStage data-cursor="Drag to orbit">
               {shouldLoadGlobe ? (
                 <Suspense
                   fallback={<StageFallback>Loading 3D globe</StageFallback>}
                 >
-                  <EarthCanvas paused={paused} />
+                  <EarthCanvas paused={paused || !globeInView} />
                 </Suspense>
               ) : (
                 <StageFallback>Interactive 3D globe</StageFallback>

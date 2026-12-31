@@ -2,7 +2,6 @@ import React from "react";
 import styled from "styled-components";
 import { Bio, SOCIAL_LINKS } from "../../data/constants";
 import {
-  FacebookRounded,
   GitHub,
   Instagram,
   LinkedIn,
@@ -26,8 +25,8 @@ const FooterContainer = styled.footer`
   display: flex;
   justify-content: center;
 
-  @media (max-width: 480px) {
-    padding: 32px 16px 84px;
+  @media (max-width: 640px) {
+    padding: 32px 16px 88px;
   }
 `;
 
@@ -101,18 +100,27 @@ const BottomRow = styled.div`
 const SocialMediaIcons = styled.div`
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 `;
 
 const SocialMediaIcon = styled.a`
   color: ${({ theme }) => theme.text_secondary};
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: color 160ms var(--ease-out);
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
 
   &:hover {
     color: ${({ theme }) => theme.text_primary};
+    background: ${({ theme }) => theme.card_light};
+  }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    width: 44px;
+    height: 44px;
   }
 `;
 
@@ -160,14 +168,6 @@ const Footer = () => {
                 </SocialMediaIcon>
               );
             })}
-            <SocialMediaIcon
-              href={Bio.facebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Facebook"
-            >
-              <FacebookRounded style={{ fontSize: 18 }} />
-            </SocialMediaIcon>
           </SocialMediaIcons>
         </BottomRow>
       </FooterWrapper>

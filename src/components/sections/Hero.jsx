@@ -129,7 +129,7 @@ const TopMeta = styled.div`
   @media (max-width: 600px) {
     justify-content: center;
     text-align: center;
-    font-size: 11px;
+    font-size: 12px;
     gap: 6px 12px;
     padding-bottom: 12px;
     margin-bottom: 20px;
@@ -197,15 +197,15 @@ const Eyebrow = styled(motion.span)`
 
 const TitleMask = styled.div`
   overflow: hidden;
-  padding-bottom: 4px;
-  margin-bottom: 16px;
+  padding-bottom: 0.14em;
+  margin-bottom: 12px;
 `;
 
 const Title = styled(motion.h1)`
   font-family: var(--font-display);
   font-weight: 500;
   font-size: clamp(38px, 6.6vw, 76px);
-  line-height: 1.02;
+  line-height: 1.08;
   letter-spacing: -0.028em;
   color: ${({ theme }) => theme.text_primary};
   margin: 0;
@@ -264,7 +264,7 @@ const ButtonRow = styled(motion.div)`
     > a {
       flex: 1 1 0;
       padding: 0 14px;
-      height: 42px;
+      height: 44px;
       font-size: 13.5px;
       white-space: nowrap;
     }
@@ -370,6 +370,11 @@ const SocialIconLink = styled.a`
 
   &:active {
     transform: scale(0.97);
+  }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    width: 44px;
+    height: 44px;
   }
 `;
 

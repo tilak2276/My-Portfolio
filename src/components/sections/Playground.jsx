@@ -91,6 +91,10 @@ const TabBtn = styled.button`
     transform: scale(0.98);
   }
 
+  @media (pointer: coarse), (max-width: 600px) {
+    height: 44px;
+  }
+
   @media (max-width: 480px) {
     flex: 1 1 auto;
     font-size: 12px;

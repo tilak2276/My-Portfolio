@@ -25,7 +25,7 @@ const Pill = styled(motion.div)`
   box-shadow: ${({ theme }) => theme.shadow};
   color: ${({ theme }) => theme.text_primary};
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;

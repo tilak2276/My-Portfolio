@@ -103,6 +103,24 @@ describe("Contact form", () => {
     expect(status).not.toHaveTextContent(/\.env/i);
   });
 
+  test("rejects invalid email address with inline error", () => {
+    renderWithTheme(<Contact />);
+    fireEvent.change(screen.getByLabelText(/Full name/i), {
+      target: { value: "Maya Chen" },
+    });
+    fireEvent.change(screen.getByLabelText(/Email address/i), {
+      target: { value: "not-an-email" },
+    });
+    fireEvent.change(screen.getByLabelText(/Message/i), {
+      target: { value: "Hello!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Send career inquiry/i }));
+
+    expect(
+      screen.getByText(/Please enter a valid email address\./i)
+    ).toBeInTheDocument();
+  });
+
   test("guards against duplicate submit while sending", () => {
     const emailjs = require("@emailjs/browser").default;
     emailjs.sendForm.mockImplementation(() => new Promise(() => {}));
@@ -160,17 +178,34 @@ describe("StackCircuit", () => {
 
     expect(screen.getByRole("status")).toHaveTextContent(/Sequence mismatch/i);
   });
+
+  test("keeps later slots in place when removing an earlier block", () => {
+    renderWithTheme(<StackCircuit />);
+
+    fireEvent.click(screen.getByRole("button", { name: /React UI/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Express API/i }));
+    // Remove slot 01 (React UI) — Express API should stay in slot 02
+    fireEvent.click(screen.getByRole("button", { name: /01.*React UI/i }));
+    expect(screen.getByRole("button", { name: /01.*Drop stage here/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /02.*Express API/i })).toBeInTheDocument();
+    // Next pick fills slot 01
+    fireEvent.click(screen.getByRole("button", { name: /MongoDB/i }));
+    expect(screen.getByRole("button", { name: /01.*MongoDB/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /02.*Express API/i })).toBeInTheDocument();
+  });
 });
 
 describe("CommandPalette", () => {
   test("searches projects beyond index 6 and closes on Escape", () => {
     const onClose = jest.fn();
+    const onSelectProject = jest.fn();
     renderWithTheme(
       <CommandPalette
         open
         onClose={onClose}
         isDark
         onToggleTheme={() => {}}
+        onSelectProject={onSelectProject}
       />
     );
 

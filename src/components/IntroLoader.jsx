@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styled, { keyframes, useTheme } from "styled-components";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
@@ -7,8 +7,8 @@ import { acquireBodyScrollLock } from "../utils/scrollLock";
 
 const SESSION_KEY = "portfolio-intro-seen";
 
-const TOTAL_MS = 3000;
-const TOTAL_S = "3s";
+const TOTAL_MS = 1200;
+const TOTAL_S = "1.2s";
 
 // --- Pure GPU-composited vector animations (0 JS per frame, 0 image assets) ---
 
@@ -194,7 +194,7 @@ const BrandSub = styled.span`
   color: ${({ theme }) => theme.primary};
 `;
 
-const BrandName = styled.h2`
+const BrandName = styled.p`
   font-family: var(--font-display);
   font-size: clamp(36px, 6.4vw, 68px);
   font-weight: 500;
@@ -202,6 +202,7 @@ const BrandName = styled.h2`
   color: ${({ theme }) => theme.text_primary};
   line-height: 1.05;
   position: relative;
+  margin: 0;
 `;
 
 const Sparkle = styled.span`
@@ -216,17 +217,23 @@ const SkipBtn = styled.button`
   top: 20px;
   right: 20px;
   z-index: 10;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: ${({ theme }) =>
     theme.mode === "dark"
-      ? "rgba(20, 20, 19, 0.65)"
-      : "rgba(255, 255, 255, 0.72)"};
+      ? "rgba(20, 20, 19, 0.78)"
+      : "rgba(255, 255, 255, 0.88)"};
   border: 1px solid ${({ theme }) => theme.border_strong};
-  color: ${({ theme }) => theme.text_secondary};
+  color: ${({ theme }) => theme.text_primary};
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 5px 10px;
+  padding: 0 14px;
   border-radius: 8px;
   cursor: pointer;
   transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
@@ -240,6 +247,8 @@ const SkipBtn = styled.button`
 const IntroLoader = ({ onDone }) => {
   const theme = useTheme();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const skipBtnRef = useRef(null);
+  const lastFocusedRef = useRef(null);
   const [visible, setVisible] = useState(() => {
     if (prefersReducedMotion) return false;
     try {
@@ -273,6 +282,8 @@ const IntroLoader = ({ onDone }) => {
     }
 
     const releaseScroll = acquireBodyScrollLock();
+    lastFocusedRef.current = document.activeElement;
+    skipBtnRef.current?.focus({ preventScroll: true });
 
     const markSeen = () => {
       try {
@@ -288,7 +299,10 @@ const IntroLoader = ({ onDone }) => {
     }, TOTAL_MS);
 
     const onKeyDown = (e) => {
-      if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        skipBtnRef.current?.focus();
+      } else if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
         markSeen();
         setVisible(false);
       }
@@ -299,6 +313,14 @@ const IntroLoader = ({ onDone }) => {
       releaseScroll();
       window.clearTimeout(doneTimer);
       window.removeEventListener("keydown", onKeyDown);
+      if (
+        lastFocusedRef.current &&
+        lastFocusedRef.current !== document.body &&
+        typeof lastFocusedRef.current.focus === "function"
+      ) {
+        lastFocusedRef.current.focus({ preventScroll: true });
+      }
+      lastFocusedRef.current = null;
     };
   }, [visible, prefersReducedMotion, onDone]);
 
@@ -329,8 +351,13 @@ const IntroLoader = ({ onDone }) => {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.42, ease: EASE_OUT }}
         >
-          <SkipBtn type="button" onClick={handleSkip}>
-            Skip ×
+          <SkipBtn
+            ref={skipBtnRef}
+            type="button"
+            onClick={handleSkip}
+            aria-label="Skip intro"
+          >
+            Skip <span aria-hidden="true">×</span>
           </SkipBtn>
 
           {/* Rushing starry night sky */}

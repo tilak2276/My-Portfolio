@@ -12,6 +12,7 @@ export const Bio = {
   description:
     "I'm a driven and adaptable problem solver who enjoys taking on new challenges. Always eager to learn and improve, I focus on turning ideas into thoughtful, reliable work. With curiosity and a steady mindset, I'm ready to contribute to teams that care about building well.",
   github: "https://github.com/tilak2276",
+  email: "tilak2276@gmail.com",
   resume:
     "https://drive.google.com/file/d/13SA94RN3Ec7laTQtwmRE4Z_NYRA1NkuZ/view?usp=drive_link",
   linkedin: "https://www.linkedin.com/in/tilakbalyam/",
@@ -346,8 +347,6 @@ export const projects = [
     date: "Dec 2023 - Jan 2024",
     description:
       "A Rule Builder application “Decision Hub” that empowers Business Analysts to create, save, and visualize decision strategies. Provide a no-code rule writing experience and visual representation to test these rules in real-time and observe the calculations at each step.",
-    image:
-      "https://github.com/rishavchanda/DecisionHub/raw/master/assets/testRule.jpg",
     tags: [
       "React Js",
       "PostgreSQL",
@@ -365,8 +364,6 @@ export const projects = [
     date: "Jun 2023 - Jul 2023",
     description:
       "Trackify is a web application designed to streamline task management and enhance productivity in the workplace. It provides a user-friendly interface for employers to keep track of their employees' daily work activities and empowers employees to log their tasks efficiently.",
-    image:
-      "https://user-images.githubusercontent.com/64485885/255202416-e1f89b04-2788-45b0-abc2-9dec616669e2.png",
     tags: [
       "Docker",
       "AWS",
@@ -389,8 +386,6 @@ export const projects = [
     date: "Apr 2023 - May 2023",
     description:
       "Developed a full-stack web application that allows users to search for, play, and pause their favorite podcasts on demand and create podcasts. Implemented user authentication using Google Auth and Jwt Auth, made responsive user interface with React JS that provides users with a seamless experience across all devices. Practiced agile methodologies to optimize team efficiency and communication.",
-    image:
-      "https://user-images.githubusercontent.com/64485885/234602896-a1bd8bcc-b72b-4821-83d6-8ad885bf435e.png",
     tags: ["React Js", "MongoDb", "Node Js", "Express Js", "Redux"],
     category: "web app",
     
@@ -401,8 +396,6 @@ export const projects = [
     date: "Oct 2022 - Jan 2023",
     description:
       "Designed and developed the Vexa project, a project management app that helps users and teams stay organized and on track. Implemented key features such as task tracking, team collaboration, and time tracking to improve productivity and project outcomes and also invite team/project members. The plan is to add a community of users where they can find developers and other team members and chat system implementation.",
-    image:
-      "https://user-images.githubusercontent.com/64485885/234916413-96296f13-fe4b-4cc4-b215-e72bd7c27928.png",
     tags: [
       "React Js",
       "MongoDb",
@@ -420,8 +413,6 @@ export const projects = [
     date: "Jan 2023 - Mar 2023",
     description:
       "Preprocessed and augmented the dataset to improve model accuracy, trained the model, created API using model and Python, and used React web app for the project's front end. Achievements: Achieved an accuracy of 99.2% to accurately detect brain tumors from medical images.",
-    image:
-      "https://github.com/rishavchanda/Brain-Tumor-Detection/raw/main/Readme_resource/Image2.png",
     tags: ["Python", "Keras", "TensorFlow", "VGG16", "Pickle", "React"],
     category: "machine learning",
     

@@ -10,8 +10,16 @@ import {
   SearchRounded,
 } from "@mui/icons-material";
 import { Bio, projects } from "../data/constants";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { EASE_OUT } from "../utils/motion";
 import { acquireBodyScrollLock } from "../utils/scrollLock";
+
+const isMacPlatform = () => {
+  if (typeof navigator === "undefined") return false;
+  const platform =
+    navigator.userAgentData?.platform || navigator.platform || "";
+  return /mac|iphone|ipad|ipod/i.test(platform);
+};
 
 const Backdrop = styled(motion.div)`
   position: fixed;
@@ -44,6 +52,11 @@ const SearchRow = styled.div`
   padding: 14px 16px;
   border-bottom: 1px solid ${({ theme }) => theme.border};
   color: ${({ theme }) => theme.text_muted};
+  transition: box-shadow 140ms var(--ease-out);
+
+  &:focus-within {
+    box-shadow: inset 0 -2px 0 ${({ theme }) => theme.primary};
+  }
 `;
 
 const SearchInput = styled.input`
@@ -63,7 +76,7 @@ const SearchInput = styled.input`
 
 const Keycap = styled.kbd`
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   padding: 3px 6px;
   border-radius: 6px;
   border: 1px solid ${({ theme }) => theme.border_strong};
@@ -83,14 +96,14 @@ const List = styled.div`
 
 const GroupLabel = styled.div`
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
   padding: 8px 10px 4px;
 `;
 
 const Item = styled.button`
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: 8px;
   border: none;
@@ -125,7 +138,7 @@ const Item = styled.button`
   em {
     font-style: normal;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     color: ${({ theme }) => theme.text_muted};
     flex-shrink: 0;
   }
@@ -147,16 +160,26 @@ const FooterHint = styled.div`
   justify-content: space-between;
   gap: 12px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   color: ${({ theme }) => theme.text_muted};
 `;
 
-const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
+const CommandPalette = ({
+  open,
+  onClose,
+  isDark,
+  onToggleTheme,
+  onSelectProject,
+}) => {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = usePrefersReducedMotion();
   const inputRef = useRef(null);
   const panelRef = useRef(null);
+  const itemRefs = useRef([]);
   const lastFocusedRef = useRef(null);
+  const skipRestoreFocusRef = useRef(false);
+  const shortcutLabel = isMacPlatform() ? "⌘ + K" : "Ctrl + K";
 
   const actions = useMemo(() => {
     const sections = [
@@ -208,14 +231,15 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
       id: `proj-${p.id}`,
       group: "Projects",
       label: p.title,
-      meta: p.webapp ? "Live" : p.github ? "Repo" : "Section",
+      meta: p.webapp ? "Live" : p.github ? "Repo" : "Details",
       Icon: ArrowForwardRounded,
       external: p.webapp || p.github || null,
-      href: p.webapp || p.github ? null : "#Projects",
+      project: p.webapp || p.github ? null : p,
+      href: !p.webapp && !p.github && !onSelectProject ? "#Projects" : null,
     }));
 
     return [...sections, ...quick, ...projectItems];
-  }, [isDark, onToggleTheme]);
+  }, [isDark, onToggleTheme, onSelectProject]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -228,8 +252,18 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
     );
   }, [actions, query]);
 
+  const grouped = useMemo(() => {
+    const map = new Map();
+    filtered.forEach((item, flatIndex) => {
+      if (!map.has(item.group)) map.set(item.group, []);
+      map.get(item.group).push({ item, flatIndex });
+    });
+    return Array.from(map.entries());
+  }, [filtered]);
+
   useEffect(() => {
     if (open) {
+      skipRestoreFocusRef.current = false;
       lastFocusedRef.current = document.activeElement;
       setQuery("");
       setActiveIndex(0);
@@ -247,10 +281,14 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
       return () => {
         releaseScroll();
         window.removeEventListener("keydown", onWindowKeyDown);
-        if (lastFocusedRef.current && lastFocusedRef.current.focus) {
-          lastFocusedRef.current.focus();
-          lastFocusedRef.current = null;
+        if (
+          !skipRestoreFocusRef.current &&
+          lastFocusedRef.current &&
+          lastFocusedRef.current.focus
+        ) {
+          lastFocusedRef.current.focus({ preventScroll: true });
         }
+        lastFocusedRef.current = null;
       };
     }
     return undefined;
@@ -260,11 +298,26 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
     setActiveIndex(0);
   }, [query]);
 
+  useEffect(() => {
+    if (!open) return;
+    const activeEl = itemRefs.current[activeIndex];
+    if (activeEl && typeof activeEl.scrollIntoView === "function") {
+      activeEl.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, activeIndex, filtered]);
+
   const execute = (item) => {
     if (!item) return;
+    if (item.href || item.project) {
+      skipRestoreFocusRef.current = true;
+    }
     onClose();
     if (item.run) {
       item.run();
+      return;
+    }
+    if (item.project && onSelectProject) {
+      requestAnimationFrame(() => onSelectProject(item.project));
       return;
     }
     if (item.external) {
@@ -272,10 +325,15 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
       return;
     }
     if (item.href) {
-      const target = document.querySelector(item.href);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
+      const href = item.href;
+      requestAnimationFrame(() => {
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+          });
+        }
+      });
     }
   };
 
@@ -310,7 +368,9 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
     }
   };
 
-  let lastGroup = null;
+  const activeOptionId = filtered[activeIndex]
+    ? `cmd-opt-${filtered[activeIndex].id}`
+    : undefined;
 
   return (
     <AnimatePresence>
@@ -339,6 +399,11 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
               <SearchInput
                 ref={inputRef}
                 type="text"
+                role="combobox"
+                aria-expanded="true"
+                aria-controls="command-palette-listbox"
+                aria-activedescendant={activeOptionId}
+                aria-autocomplete="list"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to section, project, or action"
@@ -347,32 +412,43 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
               <Keycap>Esc</Keycap>
             </SearchRow>
 
-            <List role="listbox">
-              {filtered.length === 0 ? (
+            <List id="command-palette-listbox" role="listbox">
+              {grouped.length === 0 ? (
                 <Empty>No matching commands</Empty>
               ) : (
-                filtered.map((item, idx) => {
-                  const IconComp = item.Icon;
-                  const showHeader = item.group !== lastGroup;
-                  lastGroup = item.group;
+                grouped.map(([groupName, entries]) => {
+                  const groupId = `cmd-group-${groupName.toLowerCase()}`;
                   return (
-                    <React.Fragment key={item.id}>
-                      {showHeader && <GroupLabel>{item.group}</GroupLabel>}
-                      <Item
-                        type="button"
-                        role="option"
-                        aria-selected={idx === activeIndex}
-                        $active={idx === activeIndex}
-                        onMouseEnter={() => setActiveIndex(idx)}
-                        onClick={() => execute(item)}
-                      >
-                        <span>
-                          <IconComp style={{ fontSize: 16 }} aria-hidden="true" />
-                          <span>{item.label}</span>
-                        </span>
-                        <em>{item.meta}</em>
-                      </Item>
-                    </React.Fragment>
+                    <div key={groupName} role="group" aria-labelledby={groupId}>
+                      <GroupLabel id={groupId}>{groupName}</GroupLabel>
+                      {entries.map(({ item, flatIndex }) => {
+                        const IconComp = item.Icon;
+                        return (
+                          <Item
+                            key={item.id}
+                            id={`cmd-opt-${item.id}`}
+                            ref={(el) => {
+                              itemRefs.current[flatIndex] = el;
+                            }}
+                            type="button"
+                            role="option"
+                            aria-selected={flatIndex === activeIndex}
+                            $active={flatIndex === activeIndex}
+                            onMouseEnter={() => setActiveIndex(flatIndex)}
+                            onClick={() => execute(item)}
+                          >
+                            <span>
+                              <IconComp
+                                style={{ fontSize: 16 }}
+                                aria-hidden="true"
+                              />
+                              <span>{item.label}</span>
+                            </span>
+                            <em>{item.meta}</em>
+                          </Item>
+                        );
+                      })}
+                    </div>
                   );
                 })
               )}
@@ -380,7 +456,7 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
 
             <FooterHint>
               <span>↑↓ navigate · Enter select</span>
-              <span>Ctrl + K</span>
+              <span>{shortcutLabel}</span>
             </FooterHint>
           </Panel>
         </Backdrop>

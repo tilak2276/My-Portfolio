@@ -133,8 +133,8 @@ const OrbitRing = styled.svg`
 
 const CenterBadge = styled.div`
   position: relative;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid
     ${({ theme, $hovered }) =>
@@ -149,7 +149,7 @@ const CenterBadge = styled.div`
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: ${({ theme, $hovered }) =>
@@ -158,15 +158,13 @@ const CenterBadge = styled.div`
   pointer-events: none;
 
   @media (max-width: 900px) {
-    width: 34px;
-    height: 34px;
-    font-size: 10px;
+    width: 40px;
+    height: 40px;
   }
 
   @media (max-width: 640px) {
-    width: 26px;
-    height: 26px;
-    font-size: 9px;
+    width: 38px;
+    height: 38px;
   }
 `;
 
@@ -252,40 +250,26 @@ const ScrollSatellite = () => {
       pingTimeoutRef.current = setTimeout(() => setShowPing(false), 700);
     }
 
-    if (pct >= 10) {
-      if (!reducedMotion) {
-        window.dispatchEvent(
-          new CustomEvent("portfolio:warp", {
-            detail: { strength: 1.05, duration: 950 },
-          })
-        );
-      }
-      window.scrollTo({
-        top: 0,
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
-    } else {
-      const next = document.getElementById("Skills");
-      if (next) {
-        if (!reducedMotion) {
-          window.dispatchEvent(
-            new CustomEvent("portfolio:warp", {
-              detail: { strength: 0.75, duration: 600 },
-            })
-          );
-        }
-        next.scrollIntoView({
-          behavior: reducedMotion ? "auto" : "smooth",
-        });
-      }
+    if (!reducedMotion) {
+      window.dispatchEvent(
+        new CustomEvent("portfolio:warp", {
+          detail: { strength: 1.05, duration: 950 },
+        })
+      );
     }
-  }, [pct, reducedMotion]);
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [reducedMotion]);
 
   const isDark = theme.mode === "dark";
   const bodyFill = isDark ? "#F4F1EA" : "#181715";
   const panelFill = theme.primary;
   const trimStroke = isDark ? "#141413" : "#FBF9F5";
-  const isAtTop = pct < 10;
+  const showButton = pct >= 10;
+
+  if (!showButton) return null;
 
   return (
     <Container
@@ -302,11 +286,7 @@ const ScrollSatellite = () => {
           >
             <span>{sectionLabel}</span>
             <span className="hint">
-              {isAtTop
-                ? "↓ Explore"
-                : isDark
-                ? "↑ Launch top"
-                : "↑ Soar to top"}
+              {isDark ? "↑ Launch top" : "↑ Soar to top"}
             </span>
           </TelemetryPill>
         )}
@@ -315,13 +295,8 @@ const ScrollSatellite = () => {
       <HubButton
         type="button"
         onClick={handleClick}
-        aria-label={
-          isAtTop
-            ? "Scroll down to Skills section"
-            : isDark
-            ? `Launch back to top (currently ${pct}% scrolled)`
-            : `Soar back to top (currently ${pct}% scrolled)`
-        }
+        aria-label={`Back to top (${pct}% scrolled)`}
+        title="Back to top"
       >
         {showPing && <PingRing key={pingKey} aria-hidden="true" />}
 
@@ -363,6 +338,7 @@ const ScrollSatellite = () => {
                 viewBox="0 0 34 20"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
               >
                 {/* Velocity-reactive thruster trail */}
                 {!reducedMotion && (
@@ -457,6 +433,7 @@ const ScrollSatellite = () => {
                 viewBox="0 0 34 20"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
               >
                 {/* Velocity-reactive breeze contrail */}
                 {!reducedMotion && (
@@ -533,7 +510,7 @@ const ScrollSatellite = () => {
         </OrbitArm>
 
         <CenterBadge $hovered={hovered}>
-          {hovered ? (isAtTop ? "↓" : "↑") : `${String(pct).padStart(2, "0")}%`}
+          {hovered ? "↑" : `${String(pct).padStart(2, "0")}%`}
         </CenterBadge>
       </HubButton>
     </Container>

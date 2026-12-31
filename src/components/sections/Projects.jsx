@@ -76,6 +76,10 @@ const FilterButton = styled.button`
   &:active {
     transform: scale(0.98);
   }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    height: 44px;
+  }
 `;
 
 const FilterPill = styled(motion.div)`
@@ -120,6 +124,11 @@ const FeaturedPlate = styled(motion.article)`
 
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid ${({ theme }) => theme.primary};
+    outline-offset: 2px;
   }
 
   &:hover img {
@@ -286,6 +295,10 @@ const PlateLink = styled.a`
   &:hover {
     opacity: 0.9;
   }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    height: 44px;
+  }
 `;
 
 const InspectBtn = styled.span`
@@ -378,8 +391,8 @@ const CloseBtn = styled.button`
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 8px;
   border: 1px solid rgba(245, 239, 228, 0.24);
   background: rgba(17, 16, 14, 0.85);
@@ -391,6 +404,11 @@ const CloseBtn = styled.button`
 
   &:hover {
     background: rgba(17, 16, 14, 0.98);
+  }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    width: 44px;
+    height: 44px;
   }
 `;
 
@@ -608,23 +626,51 @@ const ProjectModal = ({ project, onClose }) => {
   );
 };
 
-const Projects = () => {
+const EmptyState = styled.div`
+  padding: 40px 24px;
+  border: 1px dashed ${({ theme }) => theme.border_strong};
+  border-radius: 16px;
+  background: ${({ theme }) => theme.card};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  color: ${({ theme }) => theme.text_secondary};
+  font-size: 14px;
+`;
+
+const Projects = ({ selectedProject, onSelectProject }) => {
   const [toggle, setToggle] = useState("all");
-  const [selected, setSelected] = useState(null);
+  const [internalSelected, setInternalSelected] = useState(null);
   const lastFocusedRef = useRef(null);
 
-  const handleSelect = useCallback((project) => {
-    lastFocusedRef.current = document.activeElement;
-    setSelected(project);
-  }, []);
+  const isControlled = onSelectProject !== undefined;
+  const selected = isControlled ? selectedProject : internalSelected;
+
+  const handleSelect = useCallback(
+    (project) => {
+      lastFocusedRef.current = document.activeElement;
+      if (isControlled) {
+        onSelectProject(project);
+      } else {
+        setInternalSelected(project);
+      }
+    },
+    [isControlled, onSelectProject]
+  );
 
   const handleClose = useCallback(() => {
-    setSelected(null);
+    if (isControlled) {
+      onSelectProject(null);
+    } else {
+      setInternalSelected(null);
+    }
     if (lastFocusedRef.current && lastFocusedRef.current.focus) {
-      lastFocusedRef.current.focus();
+      lastFocusedRef.current.focus({ preventScroll: true });
       lastFocusedRef.current = null;
     }
-  }, []);
+  }, [isControlled, onSelectProject]);
 
   const filtered = useMemo(
     () =>
@@ -701,6 +747,7 @@ const Projects = () => {
                   <FeaturedTitle>
                     <PlateTrigger
                       type="button"
+                      aria-label={`Inspect ${project.title} case study`}
                       onClick={() => handleSelect(project)}
                     >
                       {project.title}
@@ -711,6 +758,9 @@ const Projects = () => {
                     {(project.tags || []).slice(0, 6).map((tag) => (
                       <FeaturedTag key={tag}>{tag}</FeaturedTag>
                     ))}
+                    {(project.tags?.length || 0) > 6 && (
+                      <FeaturedTag>+{project.tags.length - 6} more</FeaturedTag>
+                    )}
                   </FeaturedTags>
                   <FeaturedActions>
                     {project.webapp && (
@@ -754,17 +804,26 @@ const Projects = () => {
           <SubGridLabel>Archive — {rest.length} more projects</SubGridLabel>
         )}
 
-        <Grid>
-          <AnimatePresence>
-            {rest.map((project) => (
-              <ProjectCard
-                key={`project-${project.id}`}
-                project={project}
-                onSelect={handleSelect}
-              />
-            ))}
-          </AnimatePresence>
-        </Grid>
+        {filtered.length === 0 ? (
+          <EmptyState>
+            <p>No projects match this filter yet.</p>
+            <FilterButton type="button" onClick={() => setToggle("all")}>
+              Show all projects
+            </FilterButton>
+          </EmptyState>
+        ) : (
+          <Grid>
+            <AnimatePresence>
+              {rest.map((project) => (
+                <ProjectCard
+                  key={`project-${project.id}`}
+                  project={project}
+                  onSelect={handleSelect}
+                />
+              ))}
+            </AnimatePresence>
+          </Grid>
+        )}
       </Inner>
 
       <AnimatePresence>

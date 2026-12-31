@@ -53,10 +53,10 @@ const ROUNDS = [
   },
 ];
 
-const shuffle = (arr, seed) => {
+const shuffle = (arr) => {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = (seed * 7 + i * 3 + 1) % (i + 1);
+    const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   if (copy.every((item, idx) => item.id === arr[idx].id)) {
@@ -64,6 +64,18 @@ const shuffle = (arr, seed) => {
   }
   return copy;
 };
+
+const SrOnly = styled.span`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+`;
 
 const Wrap = styled.div`
   display: flex;
@@ -107,6 +119,10 @@ const RoundBtn = styled.button`
   &:hover {
     border-color: ${({ theme }) => theme.border_strong};
     color: ${({ theme }) => theme.text_primary};
+  }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    height: 44px;
   }
 `;
 
@@ -378,50 +394,78 @@ const Btn = styled.button`
     opacity: 0.45;
     cursor: not-allowed;
   }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    height: 44px;
+  }
 `;
+
+const makeEmptySlots = (len) => Array.from({ length: len }, () => null);
 
 const StackCircuit = () => {
   const [roundIdx, setRoundIdx] = useState(0);
-  const [placed, setPlaced] = useState([]);
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+  const [placed, setPlaced] = useState(() =>
+    makeEmptySlots(ROUNDS[0].steps.length)
+  );
   const [checked, setChecked] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const [solvedIds, setSolvedIds] = useState([]);
 
   const round = ROUNDS[roundIdx];
   const shuffled = useMemo(
-    () => shuffle(round.steps, roundIdx + 2),
-    [round, roundIdx]
+    () => shuffle(round.steps),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [round, shuffleSeed]
   );
 
   const remaining = shuffled.filter(
-    (step) => !placed.some((p) => p.id === step.id)
+    (step) => !placed.some((p) => p && p.id === step.id)
   );
 
-  const allPlaced = placed.length === round.steps.length;
+  const allPlaced = placed.every(Boolean);
   const isAllCorrect =
     checked &&
     allPlaced &&
-    placed.every((step, idx) => step.id === round.steps[idx].id);
+    placed.every((step, idx) => step && step.id === round.steps[idx].id);
 
   const switchRound = (idx) => {
     setRoundIdx(idx);
-    setPlaced([]);
+    setPlaced(makeEmptySlots(ROUNDS[idx].steps.length));
     setChecked(false);
+    setAnnouncement("");
+    setShuffleSeed((n) => n + 1);
   };
 
   const handlePick = (step) => {
-    if (placed.length >= round.steps.length) return;
+    const emptyIdx = placed.indexOf(null);
+    if (emptyIdx === -1) return;
     setChecked(false);
-    setPlaced((prev) => [...prev, step]);
+    setPlaced((prev) => {
+      const next = [...prev];
+      next[emptyIdx] = step;
+      return next;
+    });
+    setAnnouncement(`Placed ${step.label} in slot 0${emptyIdx + 1}.`);
   };
 
   const handleRemove = (idx) => {
+    const removed = placed[idx];
+    if (!removed) return;
     setChecked(false);
-    setPlaced((prev) => prev.filter((_, i) => i !== idx));
+    setPlaced((prev) => {
+      const next = [...prev];
+      next[idx] = null;
+      return next;
+    });
+    setAnnouncement(`Removed ${removed.label} from slot 0${idx + 1}.`);
   };
 
   const handleVerify = () => {
     setChecked(true);
-    const ok = placed.every((step, idx) => step.id === round.steps[idx].id);
+    const ok = placed.every(
+      (step, idx) => step && step.id === round.steps[idx].id
+    );
     if (ok && !solvedIds.includes(round.id)) {
       setSolvedIds((prev) => [...prev, round.id]);
     }
@@ -429,6 +473,7 @@ const StackCircuit = () => {
 
   return (
     <Wrap>
+      <SrOnly aria-live="polite">{announcement}</SrOnly>
       <TopBar>
         <RoundPills role="tablist" aria-label="Architecture rounds">
           {ROUNDS.map((r, idx) => {
@@ -442,8 +487,11 @@ const StackCircuit = () => {
                 $active={idx === roundIdx}
                 onClick={() => switchRound(idx)}
               >
-                {solved && <SolvedDot aria-label="Solved" />}
-                <span>{r.plate}</span>
+                {solved && <SolvedDot aria-hidden="true" />}
+                <span>
+                  {r.plate}
+                  {solved && <SrOnly> (solved)</SrOnly>}
+                </span>
               </RoundBtn>
             );
           })}
@@ -537,8 +585,9 @@ const StackCircuit = () => {
           <Btn
             type="button"
             onClick={() => {
-              setPlaced([]);
+              setPlaced(makeEmptySlots(round.steps.length));
               setChecked(false);
+              setAnnouncement("Cleared all pipeline slots.");
             }}
           >
             <RestartAltRounded style={{ fontSize: 16 }} /> Reset

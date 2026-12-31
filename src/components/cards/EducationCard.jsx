@@ -25,7 +25,8 @@ const Logo = styled.img`
   object-fit: cover;
   border-radius: 8px;
   border: 1px solid ${({ theme }) => theme.border};
-  background: #ffffff;
+  background: ${({ theme }) =>
+    theme.mode === "dark" ? "#f5f2eb" : theme.card};
 `;
 
 const LogoFallback = styled.div`

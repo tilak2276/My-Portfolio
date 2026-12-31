@@ -52,20 +52,20 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid #9b7af2;
+  outline: 2px solid #a78bfa;
   outline-offset: 2px;
 }
 
 html[data-theme="light"] :focus-visible {
-  outline-color: #0284c7;
+  outline-color: #0369a1;
 }
 
 ::selection {
-  background: rgba(155, 122, 242, 0.28);
+  background: rgba(167, 139, 250, 0.28);
 }
 
 html[data-theme="light"] ::selection {
-  background: rgba(2, 132, 199, 0.18);
+  background: rgba(3, 105, 161, 0.18);
 }
 
 /* Subtle fixed film grain texture (dark: obsidian cinema grain, light: soft paper) */

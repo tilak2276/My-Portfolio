@@ -25,6 +25,7 @@ const Body = styled.div`
   color: ${({ theme }) => theme.text_primary};
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: clip;
   position: relative;
   transition: background-color 200ms var(--ease-out),
@@ -40,7 +41,15 @@ function App() {
   const [isDark, setIsDark] = useState(() => {
     try {
       const saved = localStorage.getItem("portfolio-theme");
-      return saved ? saved === "dark" : true;
+      if (saved === "dark" || saved === "light") return saved === "dark";
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: light)").matches
+      ) {
+        return false;
+      }
+      return true;
     } catch {
       return true;
     }
@@ -59,6 +68,7 @@ function App() {
   }, [isDark]);
 
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [selectedProject, setSelectedProject] = useState(null);
 
   const handleToggleTheme = useCallback((event) => {
     const applyNext = () => {
@@ -149,12 +159,16 @@ function App() {
             onClose={handleClosePalette}
             isDark={isDark}
             onToggleTheme={handleToggleTheme}
+            onSelectProject={setSelectedProject}
           />
           <Main id="main-content" tabIndex={-1}>
             <Hero />
             <Skills />
             <Experience />
-            <Projects />
+            <Projects
+              selectedProject={selectedProject}
+              onSelectProject={setSelectedProject}
+            />
             <Education />
             <Playground />
             <Contact />

@@ -4,10 +4,12 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import {
   ArrowBackRounded,
   ArrowForwardRounded,
+  PauseRounded,
   PlayArrowRounded,
   RefreshRounded,
 } from "@mui/icons-material";
 import CanvasBoundary from "../canvas/CanvasBoundary";
+import { useInView } from "../../hooks/useInView";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const STORAGE_KEY = "portfolio-orbital-best";
@@ -106,6 +108,16 @@ const ActionBtn = styled.button`
   &:active {
     transform: scale(0.98);
   }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    height: 44px;
+  }
+`;
+
+const ButtonGroup = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 `;
 
 const Viewport = styled.div`
@@ -223,9 +235,10 @@ const LegendItem = styled.span`
 `;
 
 const LegendSwatch = styled.span`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: ${({ $diamond }) => ($diamond ? "1px" : "50%")};
+  transform: ${({ $diamond }) => ($diamond ? "rotate(45deg)" : "none")};
   background: ${({ $color }) => $color};
   flex-shrink: 0;
 `;
@@ -238,6 +251,7 @@ const angleDiff = (a, b) => {
 
 const OrbitalScene = ({
   playing,
+  animateIdle,
   primaryColor,
   positiveColor,
   negativeColor,
@@ -252,8 +266,8 @@ const OrbitalScene = ({
   const planetRef = useRef();
   const ringRef = useRef();
   const shipRef = useRef();
-  const meshRefs = useRef([]);
-  const lastKindsRef = useRef(Array(MAX_ITEMS).fill(null));
+  const signalRefs = useRef([]);
+  const asteroidRefs = useRef([]);
 
   const stateRef = useRef({
     angle: Math.PI / 2,
@@ -279,18 +293,13 @@ const OrbitalScene = ({
         speed: 1.6,
       })),
     };
-    lastKindsRef.current.fill(null);
   }, [runId]);
-
-  useEffect(() => {
-    lastKindsRef.current.fill(null);
-  }, [positiveColor, negativeColor]);
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const s = stateRef.current;
 
-    if (!reducedMotion || playing) {
+    if (animateIdle || playing) {
       if (planetRef.current) {
         planetRef.current.rotation.y += delta * 0.32;
         planetRef.current.rotation.x += delta * 0.06;
@@ -371,7 +380,7 @@ const OrbitalScene = ({
       if (ended) {
         onGameOver(s.score);
       }
-    } else if (!reducedMotion) {
+    } else if (animateIdle) {
       s.angle += delta * 0.38;
     }
 
@@ -385,29 +394,28 @@ const OrbitalScene = ({
     }
 
     for (let i = 0; i < MAX_ITEMS; i += 1) {
-      const mesh = meshRefs.current[i];
-      if (!mesh) continue;
+      const sigMesh = signalRefs.current[i];
+      const astMesh = asteroidRefs.current[i];
       const it = s.items[i];
       if (!it || !it.active) {
-        mesh.visible = false;
+        if (sigMesh) sigMesh.visible = false;
+        if (astMesh) astMesh.visible = false;
         continue;
       }
-      mesh.visible = true;
-      mesh.position.set(
+      const isAsteroid = it.kind === "asteroid";
+      const activeMesh = isAsteroid ? astMesh : sigMesh;
+      const inactiveMesh = isAsteroid ? sigMesh : astMesh;
+      if (inactiveMesh) inactiveMesh.visible = false;
+      if (!activeMesh) continue;
+
+      activeMesh.visible = true;
+      activeMesh.position.set(
         Math.cos(it.angle) * it.radius,
         Math.sin(it.angle) * it.radius,
         0
       );
-      mesh.rotation.x += delta * (it.kind === "asteroid" ? 2.4 : 1.4);
-      mesh.rotation.y += delta * 1.8;
-
-      if (lastKindsRef.current[i] !== it.kind) {
-        const nextColor = it.kind === "signal" ? positiveColor : negativeColor;
-        mesh.material.color.set(nextColor);
-        mesh.material.emissive.set(nextColor);
-        mesh.scale.setScalar(it.kind === "asteroid" ? 1.15 : 0.9);
-        lastKindsRef.current[i] = it.kind;
-      }
+      activeMesh.rotation.x += delta * (isAsteroid ? 2.4 : 1.4);
+      activeMesh.rotation.y += delta * 1.8;
     }
   });
 
@@ -477,21 +485,39 @@ const OrbitalScene = ({
       </group>
 
       {Array.from({ length: MAX_ITEMS }, (_, i) => (
-        <mesh
-          key={`orb-item-${i}`}
-          ref={(el) => {
-            meshRefs.current[i] = el;
-          }}
-          visible={false}
-        >
-          <octahedronGeometry args={[0.15, 0]} />
-          <meshStandardMaterial
-            color={positiveColor}
-            emissive={positiveColor}
-            emissiveIntensity={0.28}
-            roughness={0.35}
-          />
-        </mesh>
+        <React.Fragment key={`orb-item-${i}`}>
+          {/* Smooth sphere silhouette for collectible signals */}
+          <mesh
+            ref={(el) => {
+              signalRefs.current[i] = el;
+            }}
+            visible={false}
+          >
+            <sphereGeometry args={[0.135, 16, 16]} />
+            <meshStandardMaterial
+              color={positiveColor}
+              emissive={positiveColor}
+              emissiveIntensity={0.28}
+              roughness={0.32}
+            />
+          </mesh>
+          {/* Angular dodecahedron silhouette for hazard asteroids */}
+          <mesh
+            ref={(el) => {
+              asteroidRefs.current[i] = el;
+            }}
+            visible={false}
+          >
+            <dodecahedronGeometry args={[0.175, 0]} />
+            <meshStandardMaterial
+              color={negativeColor}
+              emissive={negativeColor}
+              emissiveIntensity={0.22}
+              roughness={0.55}
+              flatShading
+            />
+          </mesh>
+        </React.Fragment>
       ))}
     </group>
   );
@@ -501,8 +527,17 @@ const OrbitalDrift = () => {
   const theme = useTheme();
   const reducedMotion = usePrefersReducedMotion();
   const viewportRef = useRef(null);
+  const [inViewRef, isInView] = useInView({ rootMargin: "0px", once: false });
   const keysRef = useRef({ left: false, right: false });
   const pointerAngleRef = useRef(null);
+
+  const setViewportRefs = useCallback(
+    (node) => {
+      viewportRef.current = node;
+      inViewRef.current = node;
+    },
+    [inViewRef]
+  );
 
   const [phase, setPhase] = useState("idle");
   const [runId, setRunId] = useState(0);
@@ -516,12 +551,26 @@ const OrbitalDrift = () => {
     }
   });
 
+  useEffect(() => {
+    if (!isInView && phase === "playing") {
+      keysRef.current = { left: false, right: false };
+      setPhase("paused");
+    }
+  }, [isInView, phase]);
+
   const startGame = useCallback(() => {
     pointerAngleRef.current = null;
     keysRef.current = { left: false, right: false };
     setStats({ score: 0, combo: 1, lives: 3 });
     setRunId((n) => n + 1);
     setPhase("playing");
+  }, []);
+
+  const togglePause = useCallback(() => {
+    keysRef.current = { left: false, right: false };
+    setPhase((prev) =>
+      prev === "playing" ? "paused" : prev === "paused" ? "playing" : prev
+    );
   }, []);
 
   const handleStatsChange = useCallback((next) => {
@@ -573,8 +622,20 @@ const OrbitalDrift = () => {
   }, []);
 
   useEffect(() => {
+    const isTypingOrDialog = () => {
+      const el = document.activeElement;
+      if (!el) return false;
+      const tag = el.tagName?.toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return true;
+      if (el.isContentEditable) return true;
+      if (document.querySelector('[role="dialog"]')) return true;
+      return false;
+    };
+
     const down = (e) => {
-      if (phase !== "playing" || !e.key) return;
+      if (phase !== "playing" || !isInView || !e.key || isTypingOrDialog()) {
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === "arrowleft" || k === "a") {
         e.preventDefault();
@@ -603,7 +664,7 @@ const OrbitalDrift = () => {
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", clearKeys);
     };
-  }, [phase]);
+  }, [phase, isInView]);
 
   const updatePointerAngle = useCallback(
     (clientX, clientY) => {
@@ -618,7 +679,9 @@ const OrbitalDrift = () => {
     [phase]
   );
 
-  const frameloop = phase === "playing" || !reducedMotion ? "always" : "demand";
+  const animateIdle = !reducedMotion && isInView && phase === "idle";
+  const frameloop =
+    isInView && (phase === "playing" || animateIdle) ? "always" : "demand";
 
   return (
     <Wrap>
@@ -643,29 +706,44 @@ const OrbitalDrift = () => {
           </StatChip>
         </StatGroup>
 
-        <ActionBtn
-          type="button"
-          $primary={phase !== "playing"}
-          onClick={startGame}
-        >
-          {phase === "playing" ? (
-            <>
-              <RefreshRounded style={{ fontSize: 16 }} /> Restart
-            </>
-          ) : phase === "over" ? (
-            <>
-              <RefreshRounded style={{ fontSize: 16 }} /> Launch again
-            </>
-          ) : (
-            <>
-              <PlayArrowRounded style={{ fontSize: 16 }} /> Launch orbit
-            </>
+        <ButtonGroup>
+          {(phase === "playing" || phase === "paused") && (
+            <ActionBtn type="button" onClick={togglePause}>
+              {phase === "playing" ? (
+                <>
+                  <PauseRounded style={{ fontSize: 16 }} /> Pause
+                </>
+              ) : (
+                <>
+                  <PlayArrowRounded style={{ fontSize: 16 }} /> Resume
+                </>
+              )}
+            </ActionBtn>
           )}
-        </ActionBtn>
+          <ActionBtn
+            type="button"
+            $primary={phase === "idle" || phase === "over"}
+            onClick={startGame}
+          >
+            {phase === "playing" || phase === "paused" ? (
+              <>
+                <RefreshRounded style={{ fontSize: 16 }} /> Restart
+              </>
+            ) : phase === "over" ? (
+              <>
+                <RefreshRounded style={{ fontSize: 16 }} /> Launch again
+              </>
+            ) : (
+              <>
+                <PlayArrowRounded style={{ fontSize: 16 }} /> Launch orbit
+              </>
+            )}
+          </ActionBtn>
+        </ButtonGroup>
       </TopBar>
 
       <Viewport
-        ref={viewportRef}
+        ref={setViewportRefs}
         $playing={phase === "playing"}
         onMouseMove={(e) => updatePointerAngle(e.clientX, e.clientY)}
         onTouchMove={(e) => {
@@ -687,6 +765,7 @@ const OrbitalDrift = () => {
           >
             <OrbitalScene
               playing={phase === "playing"}
+              animateIdle={animateIdle}
               primaryColor={theme.primary}
               positiveColor={theme.positive}
               negativeColor={theme.negative}
@@ -714,16 +793,30 @@ const OrbitalDrift = () => {
           <Overlay>
             <OverlayMeta>3D orbit simulation</OverlayMeta>
             <OverlayTitle>
-              {phase === "idle" ? "Orbital drift" : "Shield depleted"}
+              {phase === "idle"
+                ? "Orbital drift"
+                : phase === "paused"
+                ? "Orbit paused"
+                : "Shield depleted"}
             </OverlayTitle>
             <OverlayDesc>
               {phase === "idle"
-                ? "Intercept incoming green signal nodes to build your multiplier and dodge red asteroid shards."
+                ? "Catch smooth signal spheres to build your multiplier and dodge angular asteroid shards."
+                : phase === "paused"
+                ? `Paused at score ${stats.score} · ${stats.lives} of 3 shields left`
                 : `Final score ${stats.score} · Personal best ${best}`}
             </OverlayDesc>
-            <ActionBtn type="button" $primary onClick={startGame}>
+            <ActionBtn
+              type="button"
+              $primary
+              onClick={phase === "paused" ? togglePause : startGame}
+            >
               <PlayArrowRounded style={{ fontSize: 16 }} />
-              {phase === "idle" ? "Start orbit" : "Play again"}
+              {phase === "idle"
+                ? "Start orbit"
+                : phase === "paused"
+                ? "Resume orbit"
+                : "Play again"}
             </ActionBtn>
           </Overlay>
         )}
@@ -775,11 +868,11 @@ const OrbitalDrift = () => {
         <LegendGroup>
           <LegendItem>
             <LegendSwatch $color={theme.positive} aria-hidden="true" />
-            <span>Signal (+10 × combo)</span>
+            <span>Signal sphere (+10 × combo)</span>
           </LegendItem>
           <LegendItem>
-            <LegendSwatch $color={theme.negative} aria-hidden="true" />
-            <span>Asteroid (−1 shield)</span>
+            <LegendSwatch $color={theme.negative} $diamond aria-hidden="true" />
+            <span>Asteroid shard (−1 shield)</span>
           </LegendItem>
         </LegendGroup>
       </FooterCaption>
