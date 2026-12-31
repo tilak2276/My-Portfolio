@@ -226,6 +226,13 @@ const ScrollSatellite = () => {
     }
 
     if (pct >= 10) {
+      if (!reducedMotion) {
+        window.dispatchEvent(
+          new CustomEvent("portfolio:warp", {
+            detail: { strength: 1.05, duration: 950 },
+          })
+        );
+      }
       window.scrollTo({
         top: 0,
         behavior: reducedMotion ? "auto" : "smooth",
@@ -233,6 +240,13 @@ const ScrollSatellite = () => {
     } else {
       const next = document.getElementById("Skills");
       if (next) {
+        if (!reducedMotion) {
+          window.dispatchEvent(
+            new CustomEvent("portfolio:warp", {
+              detail: { strength: 0.75, duration: 600 },
+            })
+          );
+        }
         next.scrollIntoView({
           behavior: reducedMotion ? "auto" : "smooth",
         });

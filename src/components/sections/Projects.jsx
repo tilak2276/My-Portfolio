@@ -7,6 +7,7 @@ import ProjectCard from "../cards/ProjectCard";
 import SectionHeader from "../SectionHeader";
 import { EASE_OUT } from "../../utils/motion";
 import { formatCategory } from "../../utils/format";
+import { acquireBodyScrollLock } from "../../utils/scrollLock";
 
 const Section = styled.section`
   position: relative;
@@ -468,22 +469,53 @@ const CATEGORIES = [
   { key: "machine learning", label: "Machine learning" },
 ];
 
+const FeaturedMediaImage = ({ src, alt }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return <ModalFallback>{alt}</ModalFallback>;
+  }
+  return <FeaturedImg src={src} alt={alt} onError={() => setFailed(true)} />;
+};
+
 const ProjectModal = ({ project, onClose }) => {
   const [imgError, setImgError] = useState(false);
+  const modalRef = useRef(null);
 
   useEffect(() => {
     setImgError(false);
   }, [project]);
 
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const releaseScroll = acquireBodyScrollLock();
+    const firstFocusable = modalRef.current?.querySelector(
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    firstFocusable?.focus();
+
     const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const focusable = modalRef.current.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [onClose]);
@@ -497,6 +529,7 @@ const ProjectModal = ({ project, onClose }) => {
       onClick={onClose}
     >
       <ModalCard
+        ref={modalRef}
         initial={{ opacity: 0, scale: 0.98, y: 8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.98, y: 8 }}
@@ -648,7 +681,7 @@ const Projects = () => {
                 transition={{ duration: 0.42, ease: EASE_OUT }}
               >
                 <FeaturedMedia $reverse={idx % 2 === 1}>
-                  <FeaturedImg src={project.image} alt={project.title} />
+                  <FeaturedMediaImage src={project.image} alt={project.title} />
                 </FeaturedMedia>
                 <FeaturedBody $reverse={idx % 2 === 1}>
                   <FeaturedMeta>

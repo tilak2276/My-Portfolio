@@ -20,6 +20,13 @@ export const Bio = {
   facebook: "https://www.facebook.com/ti.lak.142/",
 };
 
+export const SOCIAL_LINKS = [
+  { id: "github", label: "GitHub", href: Bio.github },
+  { id: "linkedin", label: "LinkedIn", href: Bio.linkedin },
+  { id: "twitter", label: "X / Twitter", href: Bio.twitter },
+  { id: "instagram", label: "Instagram", href: Bio.insta },
+];
+
 export const skills = [
   {
     title: "Frontend",
@@ -194,7 +201,6 @@ export const skills = [
 export const experiences = [
   {
     id: 0,
-    img: "https://firebasestorage.googleapis.com/v0/b/flexi-coding.appspot.com/o/neurobit.jpeg?alt=media&token=1cacbb7b-e5ea-4efb-9b3d-f5a31b9564ad",
     role: "Machine Learning Intern",
     company: "Upskillz",
     date: "Apr – Jul 2023 | Remote",
@@ -237,7 +243,6 @@ export const education = [
   },
   {
     id: 1,
-    img: "https://worldsearch.co.in/web_data/business_image/35705322222840672130120230216034952.jpg",
     school: "B.N.R Excellence Academy, Kharagpur",
     date: "Apr 2019 - Apr 2021",
     grade: "72%",
@@ -428,9 +433,7 @@ export const projects = [
     title: "Todo Web App",
     date: "Jun 2021",
     description:
-      " A Todo Web App made with React JS, Redux, and Material UI. It has a login page where users can log in with their Google account. It has a sidebar where users can see all the tasks and can create a new task. It has a calendar where users can see all the tasks on a particular date. It has a search bar where users can search for a particular task.",
-    image:
-      "https://camo.githubusercontent.com/84ac6ab6f378348ef28d8184062b7e9e3511a1252ae3966eaa49e8e998f732a7/68747470733a2f2f666972656261736573746f726167652e676f6f676c65617069732e636f6d2f76302f622f746f646f2d6170702d63386331392e61707073706f742e636f6d2f6f2f53637265656e73686f74253230283938292e706e673f616c743d6d6564696126746f6b656e3d33643335646366322d626666322d343730382d393031632d343232383866383332386633",
+      "A Todo Web App made with React JS, Redux, and Material UI. It has a login page where users can log in with their Google account. It has a sidebar where users can see all the tasks and can create a new task. It has a calendar where users can see all the tasks on a particular date. It has a search bar where users can search for a particular task.",
     tags: ["React Js", "Local Storage", "AWS Auth", "Node JS"],
     category: "web app",
     
@@ -441,9 +444,7 @@ export const projects = [
     date: "Jan 2021",
     description:
       "A Face recognition python app made with OpenCV. It uses face_recognition library to detect faces. It uses the webcam to detect faces. It also has a search bar to search for a particular face.",
-    image:
-      "https://dontrepeatyourself.org/media/face-recognition-with-python-dlib-and-deep-learning_cezKZBj.png",
-    tags: ["Python", "Keras", "TensorFlow", "VGG16", "Pickle", "React"],
+    tags: ["Python", "OpenCV", "face_recognition", "Webcam"],
     category: "machine learning",
     
   },

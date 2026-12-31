@@ -5,11 +5,11 @@ import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 const Track = styled.div`
   position: fixed;
-  top: 64px;
+  top: 0;
   left: 0;
   right: 0;
   height: 2px;
-  z-index: 49;
+  z-index: 60;
   pointer-events: none;
   background: transparent;
 `;

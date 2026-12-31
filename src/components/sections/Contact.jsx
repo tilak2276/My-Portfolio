@@ -17,8 +17,15 @@ import {
   Twitter,
   WorkOutlineRounded,
 } from "@mui/icons-material";
-import { Bio } from "../../data/constants";
+import { Bio, SOCIAL_LINKS } from "../../data/constants";
 import SectionHeader from "../SectionHeader";
+
+const SOCIAL_ICONS = {
+  github: GitHub,
+  linkedin: LinkedIn,
+  twitter: Twitter,
+  instagram: Instagram,
+};
 
 const INQUIRY_TYPES = [
   {
@@ -536,10 +543,10 @@ const Contact = () => {
         setInquiryId("career");
         setSending(false);
       },
-      (error) => {
+      () => {
         setStatus({
           error: true,
-          text: error?.text || "Failed to send message. Please try again.",
+          text: "Could not send message right now. Please try again or reach out via LinkedIn or GitHub.",
         });
         setSending(false);
       }
@@ -570,46 +577,22 @@ const Contact = () => {
             </InfoText>
 
             <QuickLinks>
-              <QuickLink
-                href={Bio.github}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>
-                  <GitHub style={{ fontSize: 18 }} /> GitHub
-                </span>
-                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
-              </QuickLink>
-              <QuickLink
-                href={Bio.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>
-                  <LinkedIn style={{ fontSize: 18 }} /> LinkedIn
-                </span>
-                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
-              </QuickLink>
-              <QuickLink
-                href={Bio.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>
-                  <Twitter style={{ fontSize: 18 }} /> X / Twitter
-                </span>
-                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
-              </QuickLink>
-              <QuickLink
-                href={Bio.insta}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>
-                  <Instagram style={{ fontSize: 18 }} /> Instagram
-                </span>
-                <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
-              </QuickLink>
+              {SOCIAL_LINKS.map((item) => {
+                const IconComp = SOCIAL_ICONS[item.id];
+                return (
+                  <QuickLink
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>
+                      {IconComp && <IconComp style={{ fontSize: 18 }} />} {item.label}
+                    </span>
+                    <ArrowOutwardRounded style={{ fontSize: 16 }} aria-hidden="true" />
+                  </QuickLink>
+                );
+              })}
               <QuickLink
                 href={Bio.resume}
                 target="_blank"
@@ -686,6 +669,7 @@ const Contact = () => {
                   type="text"
                   placeholder="Maya Chen"
                   name="from_name"
+                  maxLength={120}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
@@ -716,6 +700,7 @@ const Contact = () => {
                 type="text"
                 placeholder="Company name"
                 name="company"
+                maxLength={120}
               />
             </FieldBlock>
 
@@ -741,6 +726,7 @@ const Contact = () => {
                 type="text"
                 placeholder="Custom title"
                 name="role"
+                maxLength={120}
                 value={roleValue}
                 onChange={(e) => {
                   setRoleValue(e.target.value);

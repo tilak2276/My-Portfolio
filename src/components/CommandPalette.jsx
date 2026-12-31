@@ -11,6 +11,7 @@ import {
 } from "@mui/icons-material";
 import { Bio, projects } from "../data/constants";
 import { EASE_OUT } from "../utils/motion";
+import { acquireBodyScrollLock } from "../utils/scrollLock";
 
 const Backdrop = styled(motion.div)`
   position: fixed;
@@ -232,8 +233,7 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
       lastFocusedRef.current = document.activeElement;
       setQuery("");
       setActiveIndex(0);
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
+      const releaseScroll = acquireBodyScrollLock();
       requestAnimationFrame(() => inputRef.current?.focus());
 
       const onWindowKeyDown = (e) => {
@@ -245,7 +245,7 @@ const CommandPalette = ({ open, onClose, isDark, onToggleTheme }) => {
       window.addEventListener("keydown", onWindowKeyDown);
 
       return () => {
-        document.body.style.overflow = prevOverflow;
+        releaseScroll();
         window.removeEventListener("keydown", onWindowKeyDown);
         if (lastFocusedRef.current && lastFocusedRef.current.focus) {
           lastFocusedRef.current.focus();

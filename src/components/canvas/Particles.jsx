@@ -29,6 +29,10 @@ const Particles = () => {
     let height = 0;
     let rafId = null;
     let lastTime = performance.now();
+    let lastScrollY = window.scrollY || 0;
+    let warpIntensity = 0;
+    let manualWarpUntil = 0;
+    let manualWarpStrength = 0;
     let isHidden = document.hidden;
     const pointer = { x: -9999, y: -9999, active: false };
 
@@ -108,11 +112,58 @@ const Particles = () => {
     const headColor = isDark ? "#F4F1EA" : "#6338CC";
     const tailRgb = isDark ? "155, 122, 242" : "99, 56, 204";
 
-    const drawFrame = (step, dt) => {
+    const drawFrame = (step, dt, now = performance.now()) => {
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = starColor;
 
-      // Ambient drifting particles
+      const curScrollY = window.scrollY || 0;
+      const scrollDelta = Math.abs(curScrollY - lastScrollY);
+      lastScrollY = curScrollY;
+
+      const scrollSpeed = step && dt > 0 ? scrollDelta / dt : 0; // px/sec
+      const scrollTarget = reducedMotion
+        ? 0
+        : Math.min(Math.max((scrollSpeed - 180) / 1800, 0), 1);
+      const manualTarget =
+        !reducedMotion && now < manualWarpUntil ? manualWarpStrength : 0;
+      const targetWarp = Math.max(scrollTarget, manualTarget);
+
+      if (targetWarp > warpIntensity) {
+        warpIntensity += (targetWarp - warpIntensity) * Math.min(dt * 12, 1);
+      } else {
+        warpIntensity += (targetWarp - warpIntensity) * Math.min(dt * 3.5, 1);
+        if (warpIntensity < 0.004) warpIntensity = 0;
+      }
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const warpLineRgb = isDark ? "214, 224, 255" : "99, 56, 204";
+
+      // Subtle radial speed-burst vignette during warp flight
+      if (warpIntensity > 0.03 && !reducedMotion) {
+        const vig = ctx.createRadialGradient(
+          cx,
+          cy,
+          Math.min(width, height) * 0.14,
+          cx,
+          cy,
+          Math.max(width, height) * 0.72
+        );
+        vig.addColorStop(0, "rgba(155, 122, 242, 0)");
+        vig.addColorStop(
+          1,
+          isDark
+            ? `rgba(120, 148, 255, ${(0.12 * warpIntensity).toFixed(3)})`
+            : `rgba(99, 56, 204, ${(0.07 * warpIntensity).toFixed(3)})`
+        );
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      ctx.fillStyle = starColor;
+      ctx.lineCap = "round";
+
+      // Ambient drifting particles (+ radial warp streaks during fast scroll / launch)
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
 
@@ -144,16 +195,36 @@ const Particles = () => {
 
         const scrollShift = reducedMotion
           ? 0
-          : (window.scrollY || 0) * (0.04 + p.r * 0.04);
+          : curScrollY * (0.04 + p.r * 0.04);
         const drawY = ((p.y - scrollShift) % height + height) % height;
 
         const twinkle = reducedMotion
           ? 1
           : 0.7 + Math.sin(p.twinklePhase) * 0.3;
-        ctx.globalAlpha = p.alpha * twinkle;
-        ctx.beginPath();
-        ctx.arc(p.x, drawY, p.r, 0, Math.PI * 2);
-        ctx.fill();
+
+        if (warpIntensity > 0.025 && !reducedMotion) {
+          const rx = p.x - cx;
+          const ry = drawY - cy;
+          const dist = Math.hypot(rx, ry) || 1;
+          const streakLen =
+            (14 + (dist / Math.max(width, height)) * 145 + p.r * 24) *
+            warpIntensity;
+          const tailX = p.x + (rx / dist) * streakLen;
+          const tailY = drawY + (ry / dist) * streakLen;
+
+          ctx.globalAlpha = Math.min(1, p.alpha * twinkle + warpIntensity * 0.52);
+          ctx.strokeStyle = `rgb(${warpLineRgb})`;
+          ctx.lineWidth = Math.max(0.9, p.r * (0.8 + warpIntensity * 0.6));
+          ctx.beginPath();
+          ctx.moveTo(p.x, drawY);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        } else {
+          ctx.globalAlpha = p.alpha * twinkle;
+          ctx.beginPath();
+          ctx.arc(p.x, drawY, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // Shooting stars (disabled under reduced motion)
@@ -214,8 +285,20 @@ const Particles = () => {
       }
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      drawFrame(true, dt);
+      drawFrame(true, dt, now);
       rafId = window.requestAnimationFrame(tick);
+    };
+
+    const onWarpEvent = (e) => {
+      if (reducedMotion) return;
+      const strength = Math.min(Math.max(e.detail?.strength ?? 1, 0.2), 1.4);
+      const duration = Math.min(Math.max(e.detail?.duration ?? 900, 200), 2500);
+      manualWarpStrength = strength;
+      manualWarpUntil = performance.now() + duration;
+      if (!isHidden && rafId === null) {
+        lastTime = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
     const onMove = (e) => {
@@ -243,6 +326,7 @@ const Particles = () => {
     if (!reducedMotion) {
       window.addEventListener("pointermove", onMove, { passive: true });
       window.addEventListener("pointerleave", onLeave);
+      window.addEventListener("portfolio:warp", onWarpEvent);
       document.addEventListener("visibilitychange", onVisibility);
       rafId = window.requestAnimationFrame(tick);
     }
@@ -252,6 +336,7 @@ const Particles = () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("portfolio:warp", onWarpEvent);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [theme.star_color, theme.mode, reducedMotion]);

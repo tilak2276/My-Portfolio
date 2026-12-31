@@ -1,8 +1,14 @@
 import React, { Suspense, lazy, useMemo, useRef } from "react";
 import styled, { keyframes } from "styled-components";
-import { Bio, skills } from "../../data/constants";
+import { Bio, SOCIAL_LINKS, skills } from "../../data/constants";
 import Typewriter from "typewriter-effect";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowForwardRounded,
   DescriptionRounded,
@@ -17,6 +23,13 @@ import ScrambleText from "../ScrambleText";
 
 const BoyAvatarCanvas = lazy(() => import("../canvas/BoyAvatar"));
 
+const SOCIAL_ICONS = {
+  github: GitHub,
+  linkedin: LinkedIn,
+  twitter: Twitter,
+  instagram: Instagram,
+};
+
 const marqueeScroll = keyframes`
   0% {
     transform: translate3d(0, 0, 0);
@@ -30,18 +43,19 @@ const HeroSection = styled.section`
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 36px 24px 16px;
+  padding: 44px 24px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 28px;
+  perspective: 1400px;
 
   @media (max-width: 768px) {
-    padding: 24px 20px 16px;
+    padding: 32px 20px 20px;
   }
 
   @media (max-width: 480px) {
-    padding: 20px 16px 12px;
+    padding: 24px 16px 16px;
   }
 `;
 
@@ -60,6 +74,28 @@ const DossierCard = styled(motion.div)`
   padding: 24px 40px 44px;
   box-shadow: ${({ theme }) => theme.shadow};
   overflow: hidden;
+  transform-origin: center center;
+  will-change: transform;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--ho, 0);
+    background: radial-gradient(
+      520px circle at var(--hx, 50%) var(--hy, 50%),
+      ${({ theme }) => theme.primarySoft},
+      transparent 65%
+    );
+    transition: opacity 260ms var(--ease-out);
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 
   @media (max-width: 960px) {
     padding: 20px 28px 36px;
@@ -432,6 +468,7 @@ const stagger = (delay) => ({
 const Hero = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef(null);
+  const cardRef = useRef(null);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -442,6 +479,44 @@ const Hero = () => {
   const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.985]);
   const avatarY = useTransform(scrollYProgress, [0, 1], [0, -24]);
 
+  // Subtle weighted beam-balance tilt pivoted at the card center
+  const balanceSpring = { stiffness: 150, damping: 20, mass: 1.0 };
+  const tiltZRaw = useMotionValue(0);
+  const tiltYRaw = useMotionValue(0);
+  const tiltXRaw = useMotionValue(0);
+  const tiltZ = useSpring(tiltZRaw, balanceSpring);
+  const tiltY = useSpring(tiltYRaw, balanceSpring);
+  const tiltX = useSpring(tiltXRaw, balanceSpring);
+
+  const handleBeamMove = (e) => {
+    if (prefersReducedMotion || e.pointerType === "touch" || !cardRef.current) {
+      return;
+    }
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = Math.min(Math.max((e.clientX - rect.left) / rect.width, 0), 1);
+    const py = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+    const nx = (px - 0.5) * 2; // -1 left edge, +1 right edge
+    const ny = (py - 0.5) * 2; // -1 top edge, +1 bottom edge
+
+    // Gentle dip toward the weighted side without disturbing readability
+    tiltZRaw.set(nx * 0.65);
+    tiltYRaw.set(nx * 1.4);
+    tiltXRaw.set(-ny * 0.75);
+
+    cardRef.current.style.setProperty("--hx", `${(px * 100).toFixed(1)}%`);
+    cardRef.current.style.setProperty("--hy", `${(py * 100).toFixed(1)}%`);
+    cardRef.current.style.setProperty("--ho", "1");
+  };
+
+  const handleBeamLeave = () => {
+    tiltZRaw.set(0);
+    tiltYRaw.set(0);
+    tiltXRaw.set(0);
+    if (cardRef.current) {
+      cardRef.current.style.setProperty("--ho", "0");
+    }
+  };
+
   const techList = useMemo(() => {
     const names = skills.flatMap((group) => group.skills.map((s) => s.name));
     return prefersReducedMotion ? names : [...names, ...names];
@@ -450,8 +525,20 @@ const Hero = () => {
   return (
     <HeroSection id="About" ref={sectionRef}>
       <DossierCard
+        ref={cardRef}
+        onPointerMove={handleBeamMove}
+        onPointerLeave={handleBeamLeave}
         style={
-          prefersReducedMotion ? undefined : { y: cardY, scale: cardScale }
+          prefersReducedMotion
+            ? undefined
+            : {
+                y: cardY,
+                scale: cardScale,
+                transformPerspective: 1400,
+                rotateZ: tiltZ,
+                rotateY: tiltY,
+                rotateX: tiltX,
+              }
         }
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
@@ -514,38 +601,20 @@ const Hero = () => {
             </ButtonRow>
 
             <SocialRow {...stagger(0.28)}>
-              <SocialIconLink
-                href={Bio.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-              >
-                <GitHub style={{ fontSize: 18 }} />
-              </SocialIconLink>
-              <SocialIconLink
-                href={Bio.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-              >
-                <LinkedIn style={{ fontSize: 18 }} />
-              </SocialIconLink>
-              <SocialIconLink
-                href={Bio.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Twitter"
-              >
-                <Twitter style={{ fontSize: 18 }} />
-              </SocialIconLink>
-              <SocialIconLink
-                href={Bio.insta}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-              >
-                <Instagram style={{ fontSize: 18 }} />
-              </SocialIconLink>
+              {SOCIAL_LINKS.map((item) => {
+                const IconComp = SOCIAL_ICONS[item.id];
+                return (
+                  <SocialIconLink
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.label}
+                  >
+                    {IconComp && <IconComp style={{ fontSize: 18 }} />}
+                  </SocialIconLink>
+                );
+              })}
             </SocialRow>
           </LeftColumn>
 

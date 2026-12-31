@@ -4,6 +4,7 @@ import { Float, OrbitControls, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import CanvasBoundary, { CanvasOverlayFallback } from "./CanvasBoundary";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import { useInView } from "../../hooks/useInView";
 
 const COLORS = {
   skin: "#e8b48c",
@@ -24,7 +25,7 @@ const COLORS = {
 };
 
 // Builds a tapered, slightly flattened sculpted hair ribbon along a 3D curve
-function createHairLockGeometry(points, maxRadius = 0.13, flatY = 0.62, segments = 24, radial = 12) {
+export function createHairLockGeometry(points, maxRadius = 0.13, flatY = 0.62, segments = 24, radial = 12) {
   const curve = new THREE.CatmullRomCurve3(
     points.map(([x, y, z]) => new THREE.Vector3(x, y, z))
   );
@@ -43,7 +44,7 @@ function createHairLockGeometry(points, maxRadius = 0.13, flatY = 0.62, segments
     const profile =
       t < 0.18
         ? 0.65 + (t / 0.18) * 0.35
-        : Math.pow(1 - (t - 0.18) / 0.82, 0.82);
+        : Math.pow(Math.max(0, 1 - (t - 0.18) / 0.82), 0.82);
     const r = Math.max(0.004, maxRadius * profile);
 
     for (let j = 0; j <= radial; j += 1) {
@@ -646,8 +647,10 @@ const BoyModel = ({ reducedMotion }) => {
 
 const BoyAvatarCanvas = () => {
   const reducedMotion = usePrefersReducedMotion();
+  const [wrapRef, isVisible] = useInView({ rootMargin: "120px 0px", once: false });
   const [contextLost, setContextLost] = useState(false);
   const cleanupRef = useRef(null);
+  const shouldAnimate = !reducedMotion && isVisible;
 
   const handleCreated = useCallback(({ gl }) => {
     if (cleanupRef.current) cleanupRef.current();
@@ -681,9 +684,9 @@ const BoyAvatarCanvas = () => {
       title="3D avatar unavailable"
       message="Interactive avatar requires WebGL support"
     >
-      <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      <div ref={wrapRef} style={{ position: "relative", width: "100%", height: "100%" }}>
         <Canvas
-          frameloop={reducedMotion ? "demand" : "always"}
+          frameloop={shouldAnimate ? "always" : "demand"}
           dpr={[1, 2]}
           camera={{ position: [0, 0.42, 6.25], fov: 36 }}
           gl={{ antialias: true, alpha: true }}
@@ -702,7 +705,7 @@ const BoyAvatarCanvas = () => {
           />
           <pointLight position={[0, -1, 2]} intensity={0.6} color="#854CE6" />
           <Suspense fallback={null}>
-            <BoyModel reducedMotion={reducedMotion} />
+            <BoyModel reducedMotion={!shouldAnimate} />
           </Suspense>
           <OrbitControls
             enableZoom={false}

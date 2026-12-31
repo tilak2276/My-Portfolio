@@ -16,6 +16,7 @@ import ScrollProgress from "./components/ScrollProgress";
 import ScrollSatellite from "./components/ScrollSatellite";
 import Particles from "./components/canvas/Particles";
 import CommandPalette from "./components/CommandPalette";
+import IntroLoader from "./components/IntroLoader";
 
 const Body = styled.div`
   background-color: ${({ theme }) => theme.bg};
@@ -83,6 +84,7 @@ function App() {
   return (
     <MotionConfig reducedMotion="user">
       <ThemeProvider theme={isDark ? darkTheme : lightTheme}>
+        <IntroLoader />
         <Body>
           <Particles />
           <Navbar

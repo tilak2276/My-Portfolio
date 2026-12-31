@@ -1,6 +1,6 @@
 import React from "react";
 import styled from "styled-components";
-import { Bio } from "../../data/constants";
+import { Bio, SOCIAL_LINKS } from "../../data/constants";
 import {
   FacebookRounded,
   GitHub,
@@ -8,6 +8,13 @@ import {
   LinkedIn,
   Twitter,
 } from "@mui/icons-material";
+
+const SOCIAL_ICONS = {
+  github: GitHub,
+  linkedin: LinkedIn,
+  twitter: Twitter,
+  instagram: Instagram,
+};
 
 const FooterContainer = styled.footer`
   position: relative;
@@ -139,38 +146,20 @@ const Footer = () => {
           </Copyright>
 
           <SocialMediaIcons>
-            <SocialMediaIcon
-              href={Bio.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub"
-            >
-              <GitHub style={{ fontSize: 18 }} />
-            </SocialMediaIcon>
-            <SocialMediaIcon
-              href={Bio.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn"
-            >
-              <LinkedIn style={{ fontSize: 18 }} />
-            </SocialMediaIcon>
-            <SocialMediaIcon
-              href={Bio.twitter}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Twitter"
-            >
-              <Twitter style={{ fontSize: 18 }} />
-            </SocialMediaIcon>
-            <SocialMediaIcon
-              href={Bio.insta}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Instagram"
-            >
-              <Instagram style={{ fontSize: 18 }} />
-            </SocialMediaIcon>
+            {SOCIAL_LINKS.map((item) => {
+              const IconComp = SOCIAL_ICONS[item.id];
+              return (
+                <SocialMediaIcon
+                  key={item.id}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                >
+                  {IconComp && <IconComp style={{ fontSize: 18 }} />}
+                </SocialMediaIcon>
+              );
+            })}
             <SocialMediaIcon
               href={Bio.facebook}
               target="_blank"

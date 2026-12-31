@@ -7,11 +7,22 @@ import { formatCategory, getInitials } from "./utils/format";
 import Contact from "./components/sections/Contact";
 import StackCircuit from "./components/games/StackCircuit";
 import CommandPalette from "./components/CommandPalette";
+import IntroLoader from "./components/IntroLoader";
+import { createHairLockGeometry } from "./components/canvas/BoyAvatar";
 
-// Mock emailjs so tests never touch the network
+// Mock emailjs and R3F/drei so tests run cleanly in jsdom without WebGL/canvas
 jest.mock("@emailjs/browser", () => ({
   __esModule: true,
   default: { sendForm: jest.fn() },
+}));
+jest.mock("@react-three/fiber", () => ({
+  Canvas: () => null,
+  useFrame: () => {},
+}));
+jest.mock("@react-three/drei", () => ({
+  Float: ({ children }) => children,
+  OrbitControls: () => null,
+  RoundedBox: () => null,
 }));
 
 beforeAll(() => {
@@ -170,5 +181,38 @@ describe("CommandPalette", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("IntroLoader", () => {
+  beforeEach(() => {
+    window.sessionStorage.clear();
+    document.body.style.overflow = "";
+  });
+
+  test("unlocks body scrolling when skipped", () => {
+    renderWithTheme(<IntroLoader />);
+    expect(document.body.style.overflow).toBe("hidden");
+
+    fireEvent.click(screen.getByRole("button", { name: /Skip/i }));
+    expect(document.body.style.overflow).toBe("");
+  });
+});
+
+describe("createHairLockGeometry", () => {
+  test("produces strictly finite vertex positions without NaN", () => {
+    const geo = createHairLockGeometry(
+      [
+        [0, 0.5, 0],
+        [0.1, 0.8, 0.2],
+        [0.2, 0.6, 0.4],
+      ],
+      0.15,
+      0.65
+    );
+    const pos = geo.getAttribute("position").array;
+    expect(pos.length).toBeGreaterThan(0);
+    expect(Array.from(pos).every(Number.isFinite)).toBe(true);
+    geo.dispose();
   });
 });
