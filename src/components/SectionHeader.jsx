@@ -2,6 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import { motion } from "framer-motion";
 import { EASE_OUT } from "../utils/motion";
+import ScrambleText from "./ScrambleText";
 
 const HeaderWrap = styled(motion.div)`
   width: 100%;
@@ -70,7 +71,9 @@ const SectionHeader = ({ index, label, title, subtitle }) => (
     <MetaRow>
       {index && <IndexNum>{index}</IndexNum>}
       {index && <span aria-hidden="true">/</span>}
-      <span>{label}</span>
+      <span style={{ position: "relative" }}>
+        <ScrambleText text={label} duration={420} />
+      </span>
       <Rule
         aria-hidden="true"
         initial={{ scaleX: 0 }}

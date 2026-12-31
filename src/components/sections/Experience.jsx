@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { experiences } from "../../data/constants";
 import ExperienceCard from "../cards/ExperienceCard";
 import SectionHeader from "../SectionHeader";
+import TimelineRail from "../TimelineRail";
 
 const Section = styled.section`
   position: relative;
@@ -42,13 +43,15 @@ const Experience = () => {
         />
 
         <Ledger>
-          {experiences.map((experience, index) => (
-            <ExperienceCard
-              key={`experience-${experience.id ?? index}`}
-              experience={experience}
-              index={index}
-            />
-          ))}
+          <TimelineRail>
+            {experiences.map((experience, index) => (
+              <ExperienceCard
+                key={`experience-${experience.id ?? index}`}
+                experience={experience}
+                index={index}
+              />
+            ))}
+          </TimelineRail>
         </Ledger>
       </Inner>
     </Section>

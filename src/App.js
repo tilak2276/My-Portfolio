@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { MotionConfig } from "framer-motion";
 import styled, { ThemeProvider } from "styled-components";
 import { darkTheme, lightTheme } from "./utils/Themes";
 import Navbar from "./components/Navbar";
@@ -80,35 +81,37 @@ function App() {
   }, []);
 
   return (
-    <ThemeProvider theme={isDark ? darkTheme : lightTheme}>
-      <Body>
-        <Particles />
-        <Navbar
-          isDark={isDark}
-          onToggleTheme={handleToggleTheme}
-          onOpenPalette={handleOpenPalette}
-        />
-        <ScrollProgress />
-        <FloatingIndex />
-        <ScrollSatellite />
-        <CommandPalette
-          open={paletteOpen}
-          onClose={handleClosePalette}
-          isDark={isDark}
-          onToggleTheme={handleToggleTheme}
-        />
-        <Main id="main-content" tabIndex={-1}>
-          <Hero />
-          <Skills />
-          <Experience />
-          <Projects />
-          <Education />
-          <Playground />
-          <Contact />
-        </Main>
-        <Footer />
-      </Body>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider theme={isDark ? darkTheme : lightTheme}>
+        <Body>
+          <Particles />
+          <Navbar
+            isDark={isDark}
+            onToggleTheme={handleToggleTheme}
+            onOpenPalette={handleOpenPalette}
+          />
+          <ScrollProgress />
+          <FloatingIndex />
+          <ScrollSatellite />
+          <CommandPalette
+            open={paletteOpen}
+            onClose={handleClosePalette}
+            isDark={isDark}
+            onToggleTheme={handleToggleTheme}
+          />
+          <Main id="main-content" tabIndex={-1}>
+            <Hero />
+            <Skills />
+            <Experience />
+            <Projects />
+            <Education />
+            <Playground />
+            <Contact />
+          </Main>
+          <Footer />
+        </Body>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }
 

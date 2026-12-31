@@ -1,19 +1,62 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { useTheme } from "styled-components";
+import * as THREE from "three";
 import CanvasBoundary, { CanvasOverlayFallback } from "./CanvasBoundary";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const MODEL_PATH = `${process.env.PUBLIC_URL}/planet/scene.gltf`;
 
-const EarthModel = ({ accentColor, isDark }) => {
+const EarthModel = ({ accentColor, isDark, animate }) => {
   const earth = useGLTF(MODEL_PATH);
+  const groupRef = useRef();
+  const ringRef = useRef();
+
+  useFrame((state, delta) => {
+    if (!animate || !groupRef.current) return;
+    const maxScroll =
+      typeof document !== "undefined"
+        ? Math.max(
+            document.documentElement.scrollHeight - window.innerHeight,
+            1
+          )
+        : 1;
+    const scrollProgress =
+      typeof window !== "undefined"
+        ? THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1)
+        : 0;
+
+    const damp = Math.min(delta * 2.5, 1);
+    const targetRotX =
+      THREE.MathUtils.clamp(-state.pointer.y * 0.14, -0.14, 0.14) +
+      (scrollProgress - 0.5) * 0.22;
+    const targetRotZ = THREE.MathUtils.clamp(
+      -state.pointer.x * 0.08,
+      -0.08,
+      0.08
+    );
+
+    groupRef.current.rotation.x = THREE.MathUtils.lerp(
+      groupRef.current.rotation.x,
+      targetRotX,
+      damp
+    );
+    groupRef.current.rotation.z = THREE.MathUtils.lerp(
+      groupRef.current.rotation.z,
+      targetRotZ,
+      damp
+    );
+
+    if (ringRef.current) {
+      ringRef.current.rotation.z += delta * 0.16;
+    }
+  });
 
   return (
-    <group>
+    <group ref={groupRef}>
       <primitive object={earth.scene} scale={2.55} position-y={0} rotation-y={0} />
-      <mesh rotation={[Math.PI / 2.2, 0.22, 0]}>
+      <mesh ref={ringRef} rotation={[Math.PI / 2.2, 0.22, 0]}>
         <torusGeometry args={[3.05, 0.014, 12, 96]} />
         <meshBasicMaterial
           color={accentColor}
@@ -92,6 +135,7 @@ const EarthCanvas = ({ paused = false }) => {
             <EarthModel
               accentColor={theme.primary}
               isDark={theme.mode === "dark"}
+              animate={shouldAutoRotate}
             />
           </Suspense>
         </Canvas>

@@ -4,6 +4,7 @@ import { PauseRounded, PlayArrowRounded } from "@mui/icons-material";
 import { education } from "../../data/constants";
 import EducationCard from "../cards/EducationCard";
 import SectionHeader from "../SectionHeader";
+import TimelineRail from "../TimelineRail";
 import { useInView } from "../../hooks/useInView";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
@@ -189,13 +190,15 @@ const Education = () => {
 
         <Layout>
           <Ledger>
-            {education.map((item, index) => (
-              <EducationCard
-                key={`education-${item.id ?? index}`}
-                education={item}
-                index={index}
-              />
-            ))}
+            <TimelineRail>
+              {education.map((item, index) => (
+                <EducationCard
+                  key={`education-${item.id ?? index}`}
+                  education={item}
+                  index={index}
+                />
+              ))}
+            </TimelineRail>
           </Ledger>
 
           <PlanetColumn ref={stageRef}>

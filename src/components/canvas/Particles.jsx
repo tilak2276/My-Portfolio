@@ -142,12 +142,17 @@ const Particles = () => {
           else if (p.x > width + 4) p.x = -4;
         }
 
+        const scrollShift = reducedMotion
+          ? 0
+          : (window.scrollY || 0) * (0.04 + p.r * 0.04);
+        const drawY = ((p.y - scrollShift) % height + height) % height;
+
         const twinkle = reducedMotion
           ? 1
           : 0.7 + Math.sin(p.twinklePhase) * 0.3;
         ctx.globalAlpha = p.alpha * twinkle;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.arc(p.x, drawY, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
 

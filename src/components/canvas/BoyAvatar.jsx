@@ -227,6 +227,7 @@ const C_HAIR_BASE = COLORS.hair;
 const C_HAIR_HI = COLORS.hairHighlight;
 
 const BoyModel = ({ reducedMotion }) => {
+  const bodyGroupRef = useRef();
   const headRef = useRef();
   const leftEyeRef = useRef();
   const rightEyeRef = useRef();
@@ -237,6 +238,38 @@ const BoyModel = ({ reducedMotion }) => {
   useFrame((state, delta) => {
     if (reducedMotion) return;
     const t = state.clock.getElapsedTime();
+    const scrollRatio =
+      typeof window !== "undefined"
+        ? THREE.MathUtils.clamp(window.scrollY / 900, 0, 1)
+        : 0;
+
+    // Subtle pointer lean & scroll-reactive turn for the character body
+    if (bodyGroupRef.current) {
+      const targetBodyY =
+        THREE.MathUtils.clamp(state.pointer.x * 0.16, -0.16, 0.16) +
+        scrollRatio * 0.32;
+      const targetBodyX =
+        THREE.MathUtils.clamp(-state.pointer.y * 0.08, -0.08, 0.08) +
+        scrollRatio * 0.12;
+      const targetPosY = -0.55 - scrollRatio * 0.14;
+      const damp = Math.min(delta * 3.2, 1);
+
+      bodyGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+        bodyGroupRef.current.rotation.y,
+        targetBodyY,
+        damp
+      );
+      bodyGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+        bodyGroupRef.current.rotation.x,
+        targetBodyX,
+        damp
+      );
+      bodyGroupRef.current.position.y = THREE.MathUtils.lerp(
+        bodyGroupRef.current.position.y,
+        targetPosY,
+        damp
+      );
+    }
 
     // Subtle pointer tracking for the head
     if (headRef.current) {
@@ -292,7 +325,7 @@ const BoyModel = ({ reducedMotion }) => {
   });
 
   return (
-    <group position={[0, -0.55, 0]}>
+    <group ref={bodyGroupRef} position={[0, -0.55, 0]}>
       <Float
         speed={reducedMotion ? 0 : 2}
         rotationIntensity={reducedMotion ? 0 : 0.08}

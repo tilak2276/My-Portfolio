@@ -1,8 +1,8 @@
-import React, { Suspense, lazy, useMemo } from "react";
+import React, { Suspense, lazy, useMemo, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { Bio, skills } from "../../data/constants";
 import Typewriter from "typewriter-effect";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowForwardRounded,
   DescriptionRounded,
@@ -13,6 +13,7 @@ import {
 } from "@mui/icons-material";
 import { EASE_OUT } from "../../utils/motion";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
+import ScrambleText from "../ScrambleText";
 
 const BoyAvatarCanvas = lazy(() => import("../canvas/BoyAvatar"));
 
@@ -143,6 +144,12 @@ const Eyebrow = styled(motion.span)`
   margin-bottom: 12px;
 `;
 
+const TitleMask = styled.div`
+  overflow: hidden;
+  padding-bottom: 4px;
+  margin-bottom: 16px;
+`;
+
 const Title = styled(motion.h1)`
   font-family: var(--font-display);
   font-weight: 500;
@@ -150,7 +157,7 @@ const Title = styled(motion.h1)`
   line-height: 1.02;
   letter-spacing: -0.028em;
   color: ${({ theme }) => theme.text_primary};
-  margin-bottom: 20px;
+  margin: 0;
 `;
 
 const RoleLine = styled(motion.div)`
@@ -424,6 +431,16 @@ const stagger = (delay) => ({
 
 const Hero = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const sectionRef = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const cardY = useTransform(scrollYProgress, [0, 1], [0, 28]);
+  const cardScale = useTransform(scrollYProgress, [0, 1], [1, 0.985]);
+  const avatarY = useTransform(scrollYProgress, [0, 1], [0, -24]);
 
   const techList = useMemo(() => {
     const names = skills.flatMap((group) => group.skills.map((s) => s.name));
@@ -431,21 +448,38 @@ const Hero = () => {
   }, [prefersReducedMotion]);
 
   return (
-    <HeroSection id="About">
+    <HeroSection id="About" ref={sectionRef}>
       <DossierCard
+        style={
+          prefersReducedMotion ? undefined : { y: cardY, scale: cardScale }
+        }
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.46, ease: EASE_OUT }}
       >
         <TopMeta>
-          <span>00 / Portfolio dossier</span>
+          <span>
+            <ScrambleText text="00 / Portfolio dossier" duration={560} />
+          </span>
           <StatusText>Open to opportunities</StatusText>
         </TopMeta>
 
         <HeroGrid>
           <LeftColumn>
-            <Eyebrow {...stagger(0.06)}>Developer &amp; Designer</Eyebrow>
-            <Title {...stagger(0.1)}>{Bio.name}</Title>
+            <Eyebrow {...stagger(0.06)}>
+              <ScrambleText text="Developer & Designer" duration={480} />
+            </Eyebrow>
+            <TitleMask>
+              <Title
+                initial={
+                  prefersReducedMotion ? false : { y: "105%", opacity: 0 }
+                }
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{ duration: 0.62, delay: 0.1, ease: EASE_OUT }}
+              >
+                {Bio.name}
+              </Title>
+            </TitleMask>
             <RoleLine {...stagger(0.16)}>
               <RolePrompt aria-hidden="true">&gt;</RolePrompt>
               {prefersReducedMotion ? (
@@ -516,6 +550,7 @@ const Hero = () => {
           </LeftColumn>
 
           <RightColumn
+            style={prefersReducedMotion ? undefined : { y: avatarY }}
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.14, ease: EASE_OUT }}

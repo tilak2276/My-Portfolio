@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import styled from "styled-components";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import { ArrowForwardRounded } from "@mui/icons-material";
 import { EASE_OUT } from "../../utils/motion";
 import { formatCategory } from "../../utils/format";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 
 const Card = styled(motion.article)`
   position: relative;
@@ -15,14 +16,40 @@ const Card = styled(motion.article)`
   flex-direction: column;
   height: 100%;
   cursor: pointer;
+  transform-style: preserve-3d;
+  will-change: transform;
   box-shadow: ${({ theme }) =>
     theme.mode === "dark"
       ? "inset 0 1px 0 rgba(255, 255, 255, 0.05)"
       : "0 4px 16px rgba(25, 21, 18, 0.04)"};
-  transition: border-color 160ms var(--ease-out);
+  transition: border-color 160ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      ${({ theme }) => theme.primarySoft},
+      transparent 65%
+    );
+    transition: opacity 220ms var(--ease-out);
+  }
 
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
+    box-shadow: ${({ theme }) =>
+      theme.mode === "dark"
+        ? "0 14px 36px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07)"
+        : "0 12px 28px rgba(25, 21, 18, 0.09)"};
+  }
+
+  &:hover::before {
+    opacity: 1;
   }
 
   &:hover [data-card-arrow] {
@@ -212,12 +239,47 @@ const InspectLink = styled.span`
 
 const ProjectCard = ({ project, onSelect }) => {
   const [imgError, setImgError] = useState(false);
+  const cardRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
+  const rotateXRaw = useMotionValue(0);
+  const rotateYRaw = useMotionValue(0);
+  const rotateX = useSpring(rotateXRaw, { stiffness: 260, damping: 24 });
+  const rotateY = useSpring(rotateYRaw, { stiffness: 260, damping: 24 });
+
   const flowTags = project.tags?.slice(0, 3) || [];
   const extraCount = Math.max(0, (project.tags?.length || 0) - flowTags.length);
 
+  const handlePointerMove = (e) => {
+    if (reducedMotion || e.pointerType === "touch" || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    cardRef.current.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    cardRef.current.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    rotateYRaw.set((px - 0.5) * 8);
+    rotateXRaw.set((0.5 - py) * 7);
+  };
+
+  const handlePointerLeave = () => {
+    rotateXRaw.set(0);
+    rotateYRaw.set(0);
+  };
+
   return (
     <Card
+      ref={cardRef}
       layout
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      style={
+        reducedMotion
+          ? undefined
+          : {
+              transformPerspective: 900,
+              rotateX,
+              rotateY,
+            }
+      }
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.98 }}

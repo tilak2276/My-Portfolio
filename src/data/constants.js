@@ -260,7 +260,7 @@ export const projects = [
     title: "Grounded",
     date: "Dec 2026",
     description:
-      "Full-stack workspace for cited Q&A and endless mock interviews across uploaded documents (PDF, TXT, MD) and live GitHub repositories. Built with React, Vite, Express 5, and MongoDB, combining Document RAG (per-page extraction, SHA-256 deduplication, local all-MiniLM-L6-v2 embeddings, Atlas $vectorSearch with local cosine fallback) with zero-clone live GitHub code Q&A (Trees API, LLM file selector, clickable blob links). Includes an endless Interview mode with Foundations/Intermediate/Senior difficulty, 0–10 grounded grading, probing follow-ups, and revealable model answers; built-in email/password auth (crypto.scrypt, MongoDB httpOnly sessions, per-user isolation, rate limiting); multi-provider LLM routing (Gemini, Groq, OpenRouter, Ollama, Claude); SSE streaming with [1] citations; a Pipeline Inspector; and 25 node:test unit tests.",
+      "Full-stack workspace for cited Q&A, grounded Mermaid diagrams, and endless mock interviews across uploaded documents (PDF, TXT, MD) and live public GitHub repositories. Built with React, Vite, Express 5, and MongoDB, combining Document RAG (per-page extraction, SHA-256 deduplication, local all-MiniLM-L6-v2 embeddings, Atlas $vectorSearch with cosine fallback) with zero-clone GitHub code Q&A (slash-branch resolution, Trees API, LLM file selector, clickable blob links). Adds an Explain tab for strict-mode Mermaid diagrams (Architecture/Flow/Concept) with verified import edges, per-node sourceIndex validation, auto-repair retry, SVG/PNG export, and Ask/Quiz actions, plus inline chat diagrams. Features server-stored InterviewSession mock interviews (Foundations–Senior, 0–10 grading, follow-ups, model answers), hardened scrypt/httpOnly cookie auth (session revocation, logout-all, optional Mongo-backed rate limiting, masked 5xx errors), multi-provider LLM routing, SSE streaming with [1] citations, a Pipeline Inspector, 46 node:test + 4 Vitest tests, and GitHub Actions CI.",
     image: groundedImg,
     tags: [
       "React",
@@ -271,10 +271,12 @@ export const projects = [
       "GitHub API",
       "Gemini / Ollama",
       "SSE",
+      "Mermaid",
       "MiniLM Embeddings",
       "Auth & Sessions",
       "Vector Search",
       "node:test",
+      "Vitest",
     ],
     category: "web app",
     github: "https://github.com/tilak2276/SourceQuery",
@@ -284,7 +286,7 @@ export const projects = [
     title: "BuilderAI",
     date: "Dec 2026",
     description:
-      "Full-stack AI prompt-to-React website builder with real-time Server-Sent Events (SSE) progress streaming, live Sandpack previews, and abortable generations. Features @babel/parser AST validation with an automated self-healing repair loop (up to 2 retries), immutable version history with per-file line diffs and one-click rollback, rate-limited Express 5/MongoDB APIs with Zod validation and HttpOnly JWT cookie auth, generation telemetry, and one-click runnable Vite ZIP export.",
+      "Full-stack AI prompt-to-React website builder featuring a Drafting Studio UI with a persistent light/dark theme switcher (synced with Sandpack chrome), a looping pipeline stage on Home, an interactive Blueprint ↔ Rendered split-reveal showcase, and responsive mobile/tablet layouts. Streams real-time SSE build progress with abortable generations, a serialized write queue to prevent version races, @babel/parser AST validation with a JSX-aware scanner and self-healing repair loop (up to 2 retries), and immutable version history with per-file line diffs and transactional MongoDB rollback. Secured with Helmet, Zod safe-path validation, rate-limited Express 5 APIs, HttpOnly JWT cookies, GitHub OAuth (CSRF state + verified-email linking), Resend password resets with session revocation, and first-party Vercel /api rewrites. Includes generation telemetry, XSS-safe Vite ZIP export, and node:test CI.",
     image: builderAiImg,
     tags: [
       "React",
@@ -299,6 +301,9 @@ export const projects = [
       "Sandpack",
       "Zod",
       "JWT",
+      "GitHub OAuth",
+      "Resend",
+      "node:test",
     ],
     category: "web app",
     github: "https://github.com/tilak2276/Builder",

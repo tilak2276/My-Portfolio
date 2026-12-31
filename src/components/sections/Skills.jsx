@@ -90,7 +90,7 @@ const ItemGrid = styled.div`
   gap: 8px 12px;
 `;
 
-const SkillItem = styled.div`
+const SkillItem = styled(motion.div)`
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -101,12 +101,22 @@ const SkillItem = styled.div`
   background: ${({ theme }) => theme.card};
   font-size: 14px;
   color: ${({ theme }) => theme.text_primary};
+  will-change: transform;
   transition: border-color 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
+    background-color 160ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 
   &:hover {
     border-color: ${({ theme }) => theme.primaryBorder};
     background: ${({ theme }) => theme.card_light};
+    box-shadow: ${({ theme }) =>
+      theme.mode === "dark"
+        ? "0 6px 18px rgba(0, 0, 0, 0.28)"
+        : "0 6px 16px rgba(25, 21, 18, 0.06)"};
+  }
+
+  &:hover img {
+    transform: scale(1.14) rotate(-4deg);
   }
 
   @media (max-width: 480px) {
@@ -122,14 +132,26 @@ const IconImg = styled.img`
   object-fit: contain;
   flex-shrink: 0;
   border-radius: 2px;
+  transition: transform 200ms var(--ease-out);
   filter: ${({ theme, $invertDark }) =>
     $invertDark && theme.mode === "dark" ? "invert(0.92)" : "none"};
 `;
 
-const SkillBadge = ({ item }) => {
+const SkillBadge = ({ item, index }) => {
   const [failed, setFailed] = useState(false);
   return (
-    <SkillItem>
+    <SkillItem
+      initial={{ opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{
+        duration: 0.3,
+        delay: Math.min(index * 0.03, 0.24),
+        ease: EASE_OUT,
+      }}
+    >
       {item.image && !failed && (
         <IconImg
           src={item.image}
@@ -177,6 +199,7 @@ const Skills = () => {
                   <SkillBadge
                     key={`skill-item-${idx}-${itemIdx}`}
                     item={item}
+                    index={itemIdx}
                   />
                 ))}
               </ItemGrid>
