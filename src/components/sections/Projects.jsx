@@ -148,7 +148,9 @@ const FeaturedMedia = styled.div`
 
   @media (max-width: 920px) {
     order: 1;
-    min-height: 220px;
+    min-height: 0;
+    width: 100%;
+    aspect-ratio: 16 / 10;
     border-left: none;
     border-right: none;
     border-bottom: 1px solid ${({ theme }) => theme.border};
@@ -175,6 +177,11 @@ const FeaturedBody = styled.div`
   @media (max-width: 920px) {
     order: 2;
     padding: 24px 20px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 18px 16px;
+    gap: 14px;
   }
 `;
 
@@ -674,6 +681,7 @@ const Projects = () => {
             {featured.map((project, idx) => (
               <FeaturedPlate
                 key={`featured-${project.id}`}
+                data-cursor="View case"
                 $reverse={idx % 2 === 1}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -710,6 +718,7 @@ const Projects = () => {
                         href={project.webapp}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-cursor="Open live"
                         $primary
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -721,6 +730,7 @@ const Projects = () => {
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
+                        data-cursor="Open source"
                         onClick={(e) => e.stopPropagation()}
                       >
                         Source

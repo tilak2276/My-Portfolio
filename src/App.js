@@ -18,6 +18,7 @@ import ScrollSatellite from "./components/ScrollSatellite";
 import Particles from "./components/canvas/Particles";
 import CommandPalette from "./components/CommandPalette";
 import IntroLoader from "./components/IntroLoader";
+import CursorLabel from "./components/CursorLabel";
 
 const Body = styled.div`
   background-color: ${({ theme }) => theme.bg};
@@ -142,6 +143,7 @@ function App() {
           <ScrollProgress />
           <FloatingIndex />
           <ScrollSatellite />
+          <CursorLabel />
           <CommandPalette
             open={paletteOpen}
             onClose={handleClosePalette}

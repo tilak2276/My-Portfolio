@@ -32,9 +32,14 @@ const Container = styled.div`
   align-items: center;
   gap: 12px;
 
+  @media (max-width: 900px) {
+    right: 16px;
+    bottom: 16px;
+  }
+
   @media (max-width: 640px) {
     right: 12px;
-    bottom: 12px;
+    bottom: 14px;
     gap: 8px;
   }
 `;
@@ -90,9 +95,21 @@ const HubButton = styled.button`
     transform: scale(0.95);
   }
 
+  @media (max-width: 900px) {
+    width: 76px;
+    height: 76px;
+  }
+
   @media (max-width: 640px) {
-    width: 68px;
-    height: 68px;
+    width: 56px;
+    height: 56px;
+    background: ${({ theme }) =>
+      theme.mode === "dark"
+        ? "rgba(20, 20, 19, 0.72)"
+        : "rgba(251, 249, 245, 0.78)"};
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: ${({ theme }) => theme.shadow};
   }
 `;
 
@@ -140,9 +157,15 @@ const CenterBadge = styled.div`
   transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out);
   pointer-events: none;
 
+  @media (max-width: 900px) {
+    width: 34px;
+    height: 34px;
+    font-size: 10px;
+  }
+
   @media (max-width: 640px) {
-    width: 30px;
-    height: 30px;
+    width: 26px;
+    height: 26px;
     font-size: 9px;
   }
 `;
@@ -163,8 +186,12 @@ const SatelliteWrap = styled.div`
   align-items: center;
   justify-content: center;
 
+  @media (max-width: 900px) {
+    transform: translateY(-9px) scale(0.84);
+  }
+
   @media (max-width: 640px) {
-    transform: translateY(-8px) scale(0.78);
+    transform: translateY(-5px) scale(0.6);
   }
 `;
 
@@ -275,7 +302,11 @@ const ScrollSatellite = () => {
           >
             <span>{sectionLabel}</span>
             <span className="hint">
-              {isAtTop ? "↓ Explore" : "↑ Launch top"}
+              {isAtTop
+                ? "↓ Explore"
+                : isDark
+                ? "↑ Launch top"
+                : "↑ Soar to top"}
             </span>
           </TelemetryPill>
         )}
@@ -287,7 +318,9 @@ const ScrollSatellite = () => {
         aria-label={
           isAtTop
             ? "Scroll down to Skills section"
-            : `Launch back to top (currently ${pct}% scrolled)`
+            : isDark
+            ? `Launch back to top (currently ${pct}% scrolled)`
+            : `Soar back to top (currently ${pct}% scrolled)`
         }
       >
         {showPing && <PingRing key={pingKey} aria-hidden="true" />}
@@ -323,99 +356,179 @@ const ScrollSatellite = () => {
 
         <OrbitArm style={{ rotate: reducedMotion ? 0 : rotate }}>
           <SatelliteWrap>
-            <svg
-              width="34"
-              height="20"
-              viewBox="0 0 34 20"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              {/* Velocity-reactive thruster trail */}
-              {!reducedMotion && (
-                <motion.polygon
-                  points="8,10 1,7 1,13"
-                  fill={theme.accent}
-                  style={{ opacity: thrusterOpacity }}
-                />
-              )}
-              {/* Left solar wing */}
-              <rect
-                x="4"
-                y="6"
-                width="7"
-                height="6"
-                rx="1"
-                fill={panelFill}
-                stroke={trimStroke}
-                strokeWidth="0.6"
-              />
-              <line
-                x1="7.5"
-                y1="6"
-                x2="7.5"
-                y2="12"
-                stroke={trimStroke}
-                strokeWidth="0.5"
-                opacity="0.6"
-              />
-              {/* Right solar wing */}
-              <rect
-                x="23"
-                y="6"
-                width="7"
-                height="6"
-                rx="1"
-                fill={panelFill}
-                stroke={trimStroke}
-                strokeWidth="0.6"
-              />
-              <line
-                x1="26.5"
-                y1="6"
-                x2="26.5"
-                y2="12"
-                stroke={trimStroke}
-                strokeWidth="0.5"
-                opacity="0.6"
-              />
-              {/* Struts */}
-              <line x1="11" y1="9" x2="13.5" y2="9" stroke={bodyFill} strokeWidth="1.2" />
-              <line x1="20.5" y1="9" x2="23" y2="9" stroke={bodyFill} strokeWidth="1.2" />
-              {/* Main satellite body */}
-              <rect
-                x="13.5"
-                y="5"
-                width="7"
-                height="8"
-                rx="1.5"
-                fill={bodyFill}
-                stroke={trimStroke}
-                strokeWidth="0.6"
-              />
-              {/* Inward dish antenna */}
-              <line x1="17" y1="13" x2="17" y2="15.5" stroke={bodyFill} strokeWidth="1" />
-              <path
-                d="M14.5 16 Q17 14.3 19.5 16"
-                stroke={theme.accent}
-                strokeWidth="1.2"
+            {isDark ? (
+              <svg
+                width="34"
+                height="20"
+                viewBox="0 0 34 20"
                 fill="none"
-                strokeLinecap="round"
-              />
-              {/* Signal wave on hover */}
-              {hovered && (
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {/* Velocity-reactive thruster trail */}
+                {!reducedMotion && (
+                  <motion.polygon
+                    points="8,10 1,7 1,13"
+                    fill={theme.accent}
+                    style={{ opacity: thrusterOpacity }}
+                  />
+                )}
+                {/* Left solar wing */}
+                <rect
+                  x="4"
+                  y="6"
+                  width="7"
+                  height="6"
+                  rx="1"
+                  fill={panelFill}
+                  stroke={trimStroke}
+                  strokeWidth="0.6"
+                />
+                <line
+                  x1="7.5"
+                  y1="6"
+                  x2="7.5"
+                  y2="12"
+                  stroke={trimStroke}
+                  strokeWidth="0.5"
+                  opacity="0.6"
+                />
+                {/* Right solar wing */}
+                <rect
+                  x="23"
+                  y="6"
+                  width="7"
+                  height="6"
+                  rx="1"
+                  fill={panelFill}
+                  stroke={trimStroke}
+                  strokeWidth="0.6"
+                />
+                <line
+                  x1="26.5"
+                  y1="6"
+                  x2="26.5"
+                  y2="12"
+                  stroke={trimStroke}
+                  strokeWidth="0.5"
+                  opacity="0.6"
+                />
+                {/* Struts */}
+                <line x1="11" y1="9" x2="13.5" y2="9" stroke={bodyFill} strokeWidth="1.2" />
+                <line x1="20.5" y1="9" x2="23" y2="9" stroke={bodyFill} strokeWidth="1.2" />
+                {/* Main satellite body */}
+                <rect
+                  x="13.5"
+                  y="5"
+                  width="7"
+                  height="8"
+                  rx="1.5"
+                  fill={bodyFill}
+                  stroke={trimStroke}
+                  strokeWidth="0.6"
+                />
+                {/* Inward dish antenna */}
+                <line x1="17" y1="13" x2="17" y2="15.5" stroke={bodyFill} strokeWidth="1" />
                 <path
-                  d="M13 18 Q17 15.8 21 18"
+                  d="M14.5 16 Q17 14.3 19.5 16"
                   stroke={theme.accent}
-                  strokeWidth="0.9"
+                  strokeWidth="1.2"
                   fill="none"
                   strokeLinecap="round"
+                />
+                {/* Signal wave on hover */}
+                {hovered && (
+                  <path
+                    d="M13 18 Q17 15.8 21 18"
+                    stroke={theme.accent}
+                    strokeWidth="0.9"
+                    fill="none"
+                    strokeLinecap="round"
+                    opacity="0.7"
+                  />
+                )}
+                {/* Beacon tip */}
+                <circle cx="17" cy="3.2" r="1.2" fill={theme.positive} />
+                <line x1="17" y1="4.4" x2="17" y2="5" stroke={bodyFill} strokeWidth="0.8" />
+              </svg>
+            ) : (
+              <svg
+                width="34"
+                height="20"
+                viewBox="0 0 34 20"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                {/* Velocity-reactive breeze contrail */}
+                {!reducedMotion && (
+                  <motion.g style={{ opacity: thrusterOpacity }}>
+                    <line
+                      x1="1.5"
+                      y1="10"
+                      x2="7.5"
+                      y2="10"
+                      stroke={theme.primary}
+                      strokeWidth="1.3"
+                      strokeLinecap="round"
+                      strokeDasharray="2 2"
+                    />
+                    <line
+                      x1="4"
+                      y1="13.5"
+                      x2="9"
+                      y2="13.5"
+                      stroke={theme.accent}
+                      strokeWidth="1"
+                      strokeLinecap="round"
+                      opacity="0.75"
+                    />
+                  </motion.g>
+                )}
+                {/* Hover slipstream */}
+                {hovered && (
+                  <line
+                    x1="2"
+                    y1="6.5"
+                    x2="9"
+                    y2="6.5"
+                    stroke={theme.primary}
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    opacity="0.55"
+                  />
+                )}
+                {/* Upper sunlit wing */}
+                <path
+                  d="M31 9.5 L8.5 3 L12.5 9.8 Z"
+                  fill="#FFFFFF"
+                  stroke={theme.primary}
+                  strokeWidth="1.05"
+                  strokeLinejoin="round"
+                />
+                {/* Shaded inner keel fold */}
+                <path
+                  d="M31 9.5 L12.5 9.8 L14 15.6 Z"
+                  fill={theme.primary}
+                />
+                {/* Lower folded wing */}
+                <path
+                  d="M31 9.5 L14 15.6 L16.2 12.1 Z"
+                  fill="#BAE6FD"
+                  stroke={theme.primary}
+                  strokeWidth="0.9"
+                  strokeLinejoin="round"
+                />
+                {/* Crisp sunlit nose highlight */}
+                <line
+                  x1="13"
+                  y1="9.7"
+                  x2="29.5"
+                  y2="9.5"
+                  stroke="#FFFFFF"
+                  strokeWidth="0.6"
                   opacity="0.7"
                 />
-              )}
-              {/* Beacon tip */}
-              <circle cx="17" cy="3.2" r="1.2" fill={theme.positive} />
-              <line x1="17" y1="4.4" x2="17" y2="5" stroke={bodyFill} strokeWidth="0.8" />
-            </svg>
+              </svg>
+            )}
           </SatelliteWrap>
         </OrbitArm>
 

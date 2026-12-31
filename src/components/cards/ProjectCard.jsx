@@ -269,6 +269,7 @@ const ProjectCard = ({ project, onSelect }) => {
     <Card
       ref={cardRef}
       layout
+      data-cursor="View case"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={
@@ -334,6 +335,7 @@ const ProjectCard = ({ project, onSelect }) => {
                 href={project.github}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="Open source"
                 onClick={(e) => e.stopPropagation()}
               >
                 Source
@@ -344,6 +346,7 @@ const ProjectCard = ({ project, onSelect }) => {
                 href={project.webapp}
                 target="_blank"
                 rel="noopener noreferrer"
+                data-cursor="Open live"
                 onClick={(e) => e.stopPropagation()}
               >
                 Live

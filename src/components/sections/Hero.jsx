@@ -51,11 +51,13 @@ const HeroSection = styled.section`
   perspective: 1400px;
 
   @media (max-width: 768px) {
-    padding: 32px 20px 20px;
+    padding: 24px 16px 18px;
+    gap: 20px;
   }
 
   @media (max-width: 480px) {
-    padding: 24px 16px 16px;
+    padding: 18px 12px 14px;
+    gap: 16px;
   }
 `;
 
@@ -98,11 +100,11 @@ const DossierCard = styled(motion.div)`
   }
 
   @media (max-width: 960px) {
-    padding: 20px 28px 36px;
+    padding: 20px 28px 32px;
   }
 
   @media (max-width: 540px) {
-    padding: 16px 20px 28px;
+    padding: 14px 16px 22px;
     border-radius: 16px;
   }
 `;
@@ -121,7 +123,16 @@ const TopMeta = styled.div`
   flex-wrap: wrap;
 
   @media (max-width: 960px) {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 600px) {
+    justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    gap: 6px 12px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
   }
 `;
 
@@ -155,7 +166,11 @@ const HeroGrid = styled.div`
 
   @media (max-width: 960px) {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 24px;
+  }
+
+  @media (max-width: 480px) {
+    gap: 18px;
   }
 `;
 
@@ -189,7 +204,7 @@ const TitleMask = styled.div`
 const Title = styled(motion.h1)`
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(46px, 6.6vw, 76px);
+  font-size: clamp(38px, 6.6vw, 76px);
   line-height: 1.02;
   letter-spacing: -0.028em;
   color: ${({ theme }) => theme.text_primary};
@@ -225,8 +240,9 @@ const SubTitle = styled(motion.p)`
   margin-bottom: 32px;
 
   @media (max-width: 480px) {
-    font-size: 15px;
-    margin-bottom: 24px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin-bottom: 20px;
   }
 `;
 
@@ -240,8 +256,21 @@ const ButtonRow = styled(motion.div)`
     justify-content: center;
   }
 
-  @media (max-width: 420px) {
+  @media (max-width: 480px) {
     width: 100%;
+    gap: 10px;
+    margin-bottom: 18px;
+
+    > a {
+      flex: 1 1 0;
+      padding: 0 14px;
+      height: 42px;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 340px) {
     flex-direction: column;
   }
 `;
@@ -369,8 +398,12 @@ const AvatarOrbitFrame = styled.div`
       : "rgba(245, 242, 235, 0.72)"};
   overflow: hidden;
 
+  @media (max-width: 960px) {
+    width: clamp(220px, 36vw, 290px);
+  }
+
   @media (max-width: 480px) {
-    width: min(276px, 82vw);
+    width: min(210px, 58vw);
   }
 `;
 
@@ -624,7 +657,7 @@ const Hero = () => {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.14, ease: EASE_OUT }}
           >
-            <AvatarOrbitFrame>
+            <AvatarOrbitFrame data-cursor="Drag to rotate">
               <Suspense
                 fallback={<AvatarFallback>Loading 3D avatar</AvatarFallback>}
               >

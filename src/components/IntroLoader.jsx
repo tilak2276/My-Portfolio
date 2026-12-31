@@ -252,10 +252,10 @@ const IntroLoader = ({ onDone }) => {
   const isDark = theme.mode === "dark";
   const hullColor = isDark ? "#F4F1EA" : "#FFFFFF";
   const hullStroke = isDark ? "none" : "rgba(24, 23, 21, 0.14)";
-  const bandColor = isDark ? "#C4B5FD" : "#38BDF8";
-  const cloudBackFill = isDark ? "#1C1A24" : "#E5DFF2";
-  const cloudFrontFill = isDark ? "#252131" : "#EFEBF8";
-  const smokeFill = isDark ? "#2B263B" : "#D6CEF0";
+  const bandColor = isDark ? "#C4B5FD" : "#F59E0B";
+  const cloudBackFill = isDark ? "#1C1A24" : "#DCEBF7";
+  const cloudFrontFill = isDark ? "#252131" : "#EEF5FC";
+  const smokeFill = isDark ? "#2B263B" : "#C9DFF0";
   const portholeBg = isDark ? "#141413" : "#1D1B26";
 
   const starColorFor = (role) => {

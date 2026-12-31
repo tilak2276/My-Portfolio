@@ -2,6 +2,7 @@ import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } fr
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
+import { useTheme } from "styled-components";
 import CanvasBoundary, { CanvasOverlayFallback } from "./CanvasBoundary";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { useInView } from "../../hooks/useInView";
@@ -227,7 +228,10 @@ const SculptedHair = () => {
 const C_HAIR_BASE = COLORS.hair;
 const C_HAIR_HI = COLORS.hairHighlight;
 
-const BoyModel = ({ reducedMotion }) => {
+const BoyModel = ({ reducedMotion, isDark }) => {
+  const hoodieColor = isDark ? COLORS.hoodie : "#0284c7";
+  const hoodieDarkColor = isDark ? COLORS.hoodieDark : "#0369a1";
+  const accentRingColor = isDark ? COLORS.headphoneAccent : "#38bdf8";
   const bodyGroupRef = useRef();
   const headRef = useRef();
   const leftEyeRef = useRef();
@@ -336,7 +340,7 @@ const BoyModel = ({ reducedMotion }) => {
         <group position={[0, 0.05, 0]}>
           <RoundedBox args={[1.18, 1.25, 0.72]} radius={0.28} smoothness={6}>
             <meshStandardMaterial
-              color={COLORS.hoodie}
+              color={hoodieColor}
               roughness={0.62}
               metalness={0.05}
             />
@@ -345,7 +349,7 @@ const BoyModel = ({ reducedMotion }) => {
           {/* Hood resting behind the neck */}
           <mesh position={[0, 0.52, -0.22]} rotation={[0.35, 0, 0]}>
             <torusGeometry args={[0.38, 0.14, 16, 32]} />
-            <meshStandardMaterial color={COLORS.hoodieDark} roughness={0.68} />
+            <meshStandardMaterial color={hoodieDarkColor} roughness={0.68} />
           </mesh>
 
           {/* Inner collar / shirt triangle */}
@@ -371,7 +375,7 @@ const BoyModel = ({ reducedMotion }) => {
             smoothness={4}
             position={[0, -0.24, 0.33]}
           >
-            <meshStandardMaterial color={COLORS.hoodieDark} roughness={0.7} />
+            <meshStandardMaterial color={hoodieDarkColor} roughness={0.7} />
           </RoundedBox>
 
           {/* Neck */}
@@ -384,12 +388,12 @@ const BoyModel = ({ reducedMotion }) => {
           <group position={[-0.66, 0.36, 0]} rotation={[0.08, 0, -0.22]}>
             <mesh position={[0, -0.34, 0]}>
               <capsuleGeometry args={[0.17, 0.56, 10, 16]} />
-              <meshStandardMaterial color={COLORS.hoodie} roughness={0.62} />
+              <meshStandardMaterial color={hoodieColor} roughness={0.62} />
             </mesh>
             {/* Cuff */}
             <mesh position={[0, -0.66, 0]}>
               <cylinderGeometry args={[0.14, 0.14, 0.1, 16]} />
-              <meshStandardMaterial color={COLORS.hoodieDark} roughness={0.7} />
+              <meshStandardMaterial color={hoodieDarkColor} roughness={0.7} />
             </mesh>
             {/* Hand */}
             <mesh position={[0, -0.8, 0.02]}>
@@ -403,7 +407,7 @@ const BoyModel = ({ reducedMotion }) => {
             <group rotation={[0, 0, 0.85]}>
               <mesh position={[0, -0.21, 0]}>
                 <capsuleGeometry args={[0.165, 0.34, 10, 16]} />
-                <meshStandardMaterial color={COLORS.hoodie} roughness={0.62} />
+                <meshStandardMaterial color={hoodieColor} roughness={0.62} />
               </mesh>
             </group>
             {/* Forearm pivoted precisely at elbow end of upper arm */}
@@ -414,13 +418,13 @@ const BoyModel = ({ reducedMotion }) => {
             >
               <mesh position={[0, 0.28, 0]}>
                 <capsuleGeometry args={[0.155, 0.42, 10, 16]} />
-                <meshStandardMaterial color={COLORS.hoodie} roughness={0.62} />
+                <meshStandardMaterial color={hoodieColor} roughness={0.62} />
               </mesh>
               {/* Cuff */}
               <mesh position={[0, 0.53, 0]}>
                 <cylinderGeometry args={[0.135, 0.135, 0.1, 16]} />
                 <meshStandardMaterial
-                  color={COLORS.hoodieDark}
+                  color={hoodieDarkColor}
                   roughness={0.7}
                 />
               </mesh>
@@ -574,8 +578,8 @@ const BoyModel = ({ reducedMotion }) => {
               <mesh position={[0, 0.075, 0]} rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[0.13, 0.022, 12, 24]} />
                 <meshStandardMaterial
-                  color={COLORS.headphoneAccent}
-                  emissive={COLORS.headphoneAccent}
+                  color={accentRingColor}
+                  emissive={accentRingColor}
                   emissiveIntensity={0.8}
                 />
               </mesh>
@@ -593,8 +597,8 @@ const BoyModel = ({ reducedMotion }) => {
               <mesh position={[0, -0.075, 0]} rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[0.13, 0.022, 12, 24]} />
                 <meshStandardMaterial
-                  color={COLORS.headphoneAccent}
-                  emissive={COLORS.headphoneAccent}
+                  color={accentRingColor}
+                  emissive={accentRingColor}
                   emissiveIntensity={0.8}
                 />
               </mesh>
@@ -635,9 +639,9 @@ const BoyModel = ({ reducedMotion }) => {
       <mesh position={[0, -1.05, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.92, 0.025, 16, 64]} />
         <meshStandardMaterial
-          color={COLORS.headphoneAccent}
-          emissive={COLORS.headphoneAccent}
-          emissiveIntensity={1.3}
+          color={accentRingColor}
+          emissive={accentRingColor}
+          emissiveIntensity={isDark ? 1.3 : 0.85}
           roughness={0.2}
         />
       </mesh>
@@ -646,6 +650,8 @@ const BoyModel = ({ reducedMotion }) => {
 };
 
 const BoyAvatarCanvas = () => {
+  const theme = useTheme();
+  const isDark = theme.mode === "dark";
   const reducedMotion = usePrefersReducedMotion();
   const [wrapRef, isVisible] = useInView({ rootMargin: "120px 0px", once: false });
   const [contextLost, setContextLost] = useState(false);
@@ -696,16 +702,22 @@ const BoyAvatarCanvas = () => {
           role="img"
         >
           <ambientLight intensity={0.75} />
-          <hemisphereLight args={["#e8e0ff", "#251c45", 0.65]} />
+          <hemisphereLight
+            args={isDark ? ["#e8e0ff", "#251c45", 0.65] : ["#e0f2fe", "#dbeafe", 0.8]}
+          />
           <directionalLight position={[4, 6, 5]} intensity={1.35} color="#ffffff" />
           <directionalLight
             position={[-4, 2, -3]}
             intensity={0.75}
-            color="#a78bfa"
+            color={isDark ? "#a78bfa" : "#7dd3fc"}
           />
-          <pointLight position={[0, -1, 2]} intensity={0.6} color="#854CE6" />
+          <pointLight
+            position={[0, -1, 2]}
+            intensity={0.6}
+            color={isDark ? "#854CE6" : "#38bdf8"}
+          />
           <Suspense fallback={null}>
-            <BoyModel reducedMotion={!shouldAnimate} />
+            <BoyModel reducedMotion={!shouldAnimate} isDark={isDark} />
           </Suspense>
           <OrbitControls
             enableZoom={false}

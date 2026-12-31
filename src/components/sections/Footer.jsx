@@ -27,7 +27,7 @@ const FooterContainer = styled.footer`
   justify-content: center;
 
   @media (max-width: 480px) {
-    padding: 32px 16px 24px;
+    padding: 32px 16px 84px;
   }
 `;
 

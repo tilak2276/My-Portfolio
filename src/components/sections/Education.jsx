@@ -202,7 +202,7 @@ const Education = () => {
           </Ledger>
 
           <PlanetColumn ref={stageRef}>
-            <PlanetStage>
+            <PlanetStage data-cursor="Drag to orbit">
               {shouldLoadGlobe ? (
                 <Suspense
                   fallback={<StageFallback>Loading 3D globe</StageFallback>}
